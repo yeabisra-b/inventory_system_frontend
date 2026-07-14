@@ -30,18 +30,19 @@ class _PartSearchBarState extends State<PartSearchBar> {
   @override
   Widget build(BuildContext context) {
     return TextField(
-      autofocus: true,
+      autofocus: false,
       focusNode: widget.focusNode,
       controller: _controller,
       decoration: InputDecoration(
         hintText: 'Search parts...',
-        prefixIcon: const Icon(Icons.search),
+        prefixIcon: const Icon(Icons.search, size: 20),
+        isDense: true,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
         ),
         filled: true,
         fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       ),
       onSubmitted: _onSearch,
       onChanged: (value) {

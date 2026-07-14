@@ -33,7 +33,7 @@ class ErrorState extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              message.replaceAll('Exception: ', ''),
+              'We couldn\'t connect to the server. Please check your connection and try again.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),

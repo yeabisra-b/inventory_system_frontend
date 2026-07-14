@@ -195,8 +195,14 @@ class _StockMovementsScreenState extends State<StockMovementsScreen> {
                   const Icon(Icons.error_outline,
                       size: 48, color: Color(0xFFDC2626)),
                   const SizedBox(height: 16),
-                  Text(provider.error!,
-                      style: const TextStyle(color: Color(0xFF64748B))),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 24.0),
+                    child: Text(
+                      'We couldn\'t connect to the server. Please check your connection and try again.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF64748B)),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   FilledButton(
                     style: FilledButton.styleFrom(

@@ -40,10 +40,13 @@ class DashboardScreen extends StatelessWidget {
                 children: [
                   const Icon(Icons.error_outline, size: 48, color: Colors.red),
                   const SizedBox(height: 16),
-                  Text(
-                    'Error loading dashboard:\n${provider.error}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: theme.colorScheme.error),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    child: Text(
+                      'We couldn\'t connect to the server. Please check your connection and try again.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
@@ -79,20 +82,41 @@ class DashboardScreen extends StatelessWidget {
                     _buildSalesChart(context, provider),
                     const SizedBox(height: 24),
                   ],
-                  SizedBox(
-                    height: 400,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: _buildLowStockList(context, stats.lowStockParts),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: _buildRecentMovementsList(context, stats.recentMovements),
-                        ),
-                      ],
-                    ),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      if (constraints.maxWidth > 800) {
+                        return SizedBox(
+                          height: 400,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: _buildLowStockList(context, stats.lowStockParts),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _buildRecentMovementsList(context, stats.recentMovements),
+                              ),
+                            ],
+                          ),
+                        );
+                      } else {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(
+                              height: 350,
+                              child: _buildLowStockList(context, stats.lowStockParts),
+                            ),
+                            const SizedBox(height: 16),
+                            SizedBox(
+                              height: 350,
+                              child: _buildRecentMovementsList(context, stats.recentMovements),
+                            ),
+                          ],
+                        );
+                      }
+                    },
                   ),
                 ],
               ),

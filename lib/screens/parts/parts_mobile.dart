@@ -19,75 +19,34 @@ class PartsMobile extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Parts'),
         elevation: 0,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(60),
-          child: Padding(
-            padding: EdgeInsets.all(8.0),
-            child: PartSearchBar(),
-          ),
-        ),
       ),
       body: Column(
         children: [
           Consumer2<PartProvider, CategoryProvider>(
             builder: (context, provider, catProvider, child) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      SegmentedButton<ActiveFilter>(
-                        segments: const [
-                          ButtonSegment(
-                            value: ActiveFilter.active,
-                            label: Text('Active'),
-                            icon: Icon(Icons.check_circle_outline, size: 18),
-                          ),
-                          ButtonSegment(
-                            value: ActiveFilter.inactive,
-                            label: Text('Inactive'),
-                            icon: Icon(Icons.cancel_outlined, size: 18),
-                          ),
-                          ButtonSegment(
-                            value: ActiveFilter.all,
-                            label: Text('All'),
-                            icon: Icon(Icons.all_inclusive, size: 18),
-                          ),
-                        ],
-                        selected: {provider.activeFilter},
-                        onSelectionChanged: (Set<ActiveFilter> selection) {
-                          provider.setActiveFilter(selection.first);
-                        },
-                        style: SegmentedButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
-                        ),
+              return Container(
+                color: Theme.of(context).colorScheme.surface,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: SizedBox(
+                        height: 40,
+                        child: PartSearchBar(),
                       ),
-                      const SizedBox(width: 16),
-                      FilterChip(
-                        label: const Text('All'),
-                        selected: provider.selectedCategory == null,
-                        onSelected: (selected) {
-                          if (selected) {
-                            provider.setCategoryFilter(null);
-                          }
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      ...catProvider.categories.map((category) {
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: FilterChip(
-                            label: Text(category.name),
-                            selected: provider.selectedCategory == category.name,
-                            onSelected: (selected) {
-                              provider.setCategoryFilter(selected ? category.name : null);
-                            },
-                          ),
-                        );
-                      }),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    _StatusChipButton(
+                      value: provider.activeFilter,
+                      onChanged: (v) => provider.setActiveFilter(v),
+                    ),
+                    const SizedBox(width: 8),
+                    _CategoryChipButton(
+                      selectedCategory: provider.selectedCategory,
+                      categories: catProvider.categories.map((c) => c.name).toList(),
+                      onChanged: (v) => provider.setCategoryFilter(v),
+                    ),
+                  ],
                 ),
               );
             },
@@ -132,3 +91,122 @@ class PartsMobile extends StatelessWidget {
     );
   }
 }
+
+class _StatusChipButton extends StatelessWidget {
+  final ActiveFilter value;
+  final ValueChanged<ActiveFilter> onChanged;
+
+  const _StatusChipButton({required this.value, required this.onChanged});
+
+  String get _label {
+    switch (value) {
+      case ActiveFilter.active: return 'Active';
+      case ActiveFilter.inactive: return 'Inactive';
+      case ActiveFilter.all: return 'All';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isActive = value != ActiveFilter.all;
+    
+    return PopupMenuButton<ActiveFilter>(
+      initialValue: value,
+      onSelected: onChanged,
+      itemBuilder: (ctx) => const [
+        PopupMenuItem(value: ActiveFilter.all, child: Text('All Status')),
+        PopupMenuItem(value: ActiveFilter.active, child: Text('Active')),
+        PopupMenuItem(value: ActiveFilter.inactive, child: Text('Inactive')),
+      ],
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          border: Border.all(
+              color: isActive ? theme.colorScheme.primary : theme.colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(8),
+          color: isActive ? theme.colorScheme.primaryContainer : theme.colorScheme.surface,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(Icons.expand_more,
+                size: 16,
+                color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryChipButton extends StatelessWidget {
+  final String? selectedCategory;
+  final List<String> categories;
+  final ValueChanged<String?> onChanged;
+
+  const _CategoryChipButton({
+    required this.selectedCategory,
+    required this.categories,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isActive = selectedCategory != null;
+
+    return PopupMenuButton<String>(
+      initialValue: selectedCategory ?? '',
+      onSelected: (val) {
+        if (val == '') {
+          onChanged(null);
+        } else {
+          onChanged(val);
+        }
+      },
+      itemBuilder: (ctx) => [
+        const PopupMenuItem(value: '', child: Text('All Categories')),
+        ...categories.map((c) => PopupMenuItem(value: c, child: Text(c))),
+      ],
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          border: Border.all(
+              color: isActive ? theme.colorScheme.primary : theme.colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(8),
+          color: isActive ? theme.colorScheme.primaryContainer : theme.colorScheme.surface,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              selectedCategory ?? 'Category',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(Icons.expand_more,
+                size: 16,
+                color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),
+          ],
+        ),
+      ),
+    );
+  }
+}
+

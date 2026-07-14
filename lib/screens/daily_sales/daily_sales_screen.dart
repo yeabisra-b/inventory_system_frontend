@@ -27,7 +27,13 @@ class DailySalesScreen extends StatelessWidget {
                 children: [
                   const Icon(Icons.error_outline, color: Colors.red, size: 48),
                   const SizedBox(height: 16),
-                  Text('Failed to load sales: ${provider.error}'),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 24.0),
+                    child: Text(
+                      'We couldn\'t connect to the server. Please check your connection and try again.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () => provider.loadAllMovements(),
@@ -77,27 +83,40 @@ class DailySalesScreen extends StatelessWidget {
 
     final formatCurrency = NumberFormat.currency(symbol: '\$');
 
-    return Row(
-      children: [
-        Expanded(
-          child: _SummaryCard(
-            title: 'Total Items Sold',
-            value: totalQuantity.toString(),
-            icon: Icons.inventory_2_outlined,
-            color: Colors.blue,
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: _SummaryCard(
-            title: 'Total Revenue',
-            value: formatCurrency.format(totalRevenue),
-            icon: Icons.attach_money,
-            color: Colors.green,
-          ),
-        ),
-      ],
+    final isDesktop = MediaQuery.of(context).size.width > 600;
+    
+    final card1 = _SummaryCard(
+      title: 'Total Items Sold',
+      value: totalQuantity.toString(),
+      icon: Icons.inventory_2_outlined,
+      color: Colors.blue,
     );
+    
+    final card2 = _SummaryCard(
+      title: 'Total Revenue',
+      value: formatCurrency.format(totalRevenue),
+      icon: Icons.attach_money,
+      color: Colors.green,
+    );
+
+    if (isDesktop) {
+      return Row(
+        children: [
+          Expanded(child: card1),
+          const SizedBox(width: 16),
+          Expanded(child: card2),
+        ],
+      );
+    } else {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          card1,
+          const SizedBox(height: 16),
+          card2,
+        ],
+      );
+    }
   }
 
   Widget _buildExpandableSalesList(BuildContext context, List<StockMovement> sales) {
