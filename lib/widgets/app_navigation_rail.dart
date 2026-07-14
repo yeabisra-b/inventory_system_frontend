@@ -94,6 +94,18 @@ class AppNavigationRail extends StatelessWidget {
             inactiveColor: inactiveText,
             accentColor: primaryAccent,
           ),
+          const Spacer(),
+          _NavItem(
+            icon: Icons.settings_outlined,
+            selectedIcon: Icons.settings,
+            label: 'Settings',
+            isSelected: selectedIndex == 5,
+            onTap: () => onDestinationSelected(5),
+            activeColor: activeText,
+            inactiveColor: inactiveText,
+            accentColor: primaryAccent,
+          ),
+          const SizedBox(height: 16),
         ],
       ),
     );

@@ -9,6 +9,7 @@ import 'parts/parts_screen.dart';
 import 'categories/categories_screen.dart';
 import 'stock/stock_movements_screen.dart';
 import 'daily_sales/daily_sales_screen.dart';
+import 'settings/settings_screen.dart';
 import 'desktop_shell.dart';
 import 'mobile_shell.dart';
 
@@ -41,6 +42,7 @@ class _MainScreenState extends State<MainScreen> {
     PartsScreen(),
     CategoriesScreen(),
     StockMovementsScreen(),
+    SettingsScreen(),
   ];
 
   void _onDestinationSelected(int index) {
