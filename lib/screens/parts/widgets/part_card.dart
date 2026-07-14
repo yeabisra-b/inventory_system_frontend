@@ -125,12 +125,19 @@ class PartCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Center(
-                  child: TextButton.icon(
-                    onPressed: () => _confirmDelete(context, part),
-                    style: TextButton.styleFrom(foregroundColor: Colors.red),
-                    icon: const Icon(Icons.delete),
-                    label: const Text('Delete'),
-                  ),
+                  child: part.isActive
+                      ? TextButton.icon(
+                          onPressed: () => _confirmDeactivate(context, part),
+                          style: TextButton.styleFrom(foregroundColor: Colors.red),
+                          icon: const Icon(Icons.delete),
+                          label: const Text('Deactivate'),
+                        )
+                      : TextButton.icon(
+                          onPressed: () => _confirmActivate(context, part),
+                          style: TextButton.styleFrom(foregroundColor: Colors.green),
+                          icon: const Icon(Icons.restore),
+                          label: const Text('Activate'),
+                        ),
                 ),
               ],
             )
@@ -140,12 +147,12 @@ class PartCard extends StatelessWidget {
     );
   }
 
-  void _confirmDelete(BuildContext context, Part part) {
+  void _confirmDeactivate(BuildContext context, Part part) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Part'),
-        content: Text('Are you sure you want to delete ${part.name}?'),
+        title: const Text('Deactivate Part'),
+        content: Text('Are you sure you want to deactivate ${part.name}?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -156,10 +163,10 @@ class PartCard extends StatelessWidget {
             onPressed: () async {
               Navigator.of(ctx).pop();
               try {
-                await context.read<PartProvider>().deletePart(part.id);
+                await context.read<PartProvider>().deactivatePart(part.id);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Part deleted successfully')),
+                    const SnackBar(content: Text('Part deactivated successfully')),
                   );
                 }
               } catch (e) {
@@ -173,7 +180,47 @@ class PartCard extends StatelessWidget {
                 }
               }
             },
-            child: const Text('Delete'),
+            child: const Text('Deactivate'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmActivate(BuildContext context, Part part) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Activate Part'),
+        content: Text('Are you sure you want to activate ${part.name}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.green),
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              try {
+                await context.read<PartProvider>().activatePart(part.id);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Part activated successfully')),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(e.toString().replaceAll('Exception: ', '')),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              }
+            },
+            child: const Text('Activate'),
           ),
         ],
       ),

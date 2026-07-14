@@ -49,7 +49,7 @@ class PartService {
     }
   }
 
-  Future<void> deletePart(int id) async {
+  Future<void> deactivatePart(int id) async {
     final response = await http.delete(Uri.parse('${ApiConfig.baseUrl}/parts/$id'));
     if (response.statusCode != 200 && response.statusCode != 204) {
       try {
@@ -60,7 +60,25 @@ class PartService {
       } catch (e) {
         if (e is Exception) rethrow;
       }
-      throw Exception('Failed to delete part');
+      throw Exception('Failed to deactivate part');
+    }
+  }
+
+  Future<void> activatePart(int id) async {
+    final response = await http.put(
+      Uri.parse('${ApiConfig.baseUrl}/parts/$id/activate'),
+      headers: ApiConfig.headers,
+    );
+    if (response.statusCode != 200) {
+      try {
+        final data = jsonDecode(response.body);
+        if (data['message'] != null) {
+          throw Exception(data['message']);
+        }
+      } catch (e) {
+        if (e is Exception) rethrow;
+      }
+      throw Exception('Failed to activate part');
     }
   }
 

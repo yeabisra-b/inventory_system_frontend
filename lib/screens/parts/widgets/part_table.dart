@@ -134,13 +134,22 @@ class _PartTableState extends State<PartTable> {
                             },
                             tooltip: 'Edit Part',
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.delete, color: Colors.red),
-                            onPressed: () {
-                              _confirmDelete(context, part);
-                            },
-                            tooltip: 'Delete Part',
-                          ),
+                          if (part.isActive)
+                            IconButton(
+                              icon: const Icon(Icons.delete, color: Colors.red),
+                              onPressed: () {
+                                _confirmDeactivate(context, part);
+                              },
+                              tooltip: 'Delete Part',
+                            )
+                          else
+                            IconButton(
+                              icon: const Icon(Icons.restore, color: Colors.green),
+                              onPressed: () {
+                                _confirmActivate(context, part);
+                              },
+                              tooltip: 'Activate Part',
+                            ),
                         ],
                       ),
                     ),
@@ -156,51 +165,14 @@ class _PartTableState extends State<PartTable> {
 
   /// Builds an interactive, styled sortable column header.
   DataColumn _sortableColumn(String label, SortColumn column, {bool numeric = false}) {
-    final isActive = _sortBy == column;
-    const accentColor = Color(0xFF4F46E5);
-
     return DataColumn(
       numeric: numeric,
       onSort: (colIndex, _) => _onSort(column),
-      label: GestureDetector(
-        onTap: () => _onSort(column),
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: isActive ? accentColor : null,
-                ),
-              ),
-              const SizedBox(width: 4),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: isActive
-                    ? Icon(
-                        _ascending ? Icons.arrow_upward : Icons.arrow_downward,
-                        key: ValueKey('${column.name}_$_ascending'),
-                        size: 14,
-                        color: accentColor,
-                      )
-                    : Icon(
-                        Icons.unfold_more,
-                        key: ValueKey('${column.name}_inactive'),
-                        size: 14,
-                        color: Colors.grey.shade400,
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      label: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
     );
   }
 
-  void _confirmDelete(BuildContext context, Part part) {
+  void _confirmDeactivate(BuildContext context, Part part) {
     showDialog(
       context: context,
       barrierColor: const Color.fromRGBO(15, 23, 42, 0.5),
@@ -209,10 +181,10 @@ class _PartTableState extends State<PartTable> {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: const Text(
-          'Delete Part',
+          'Deactivate Part',
           style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600),
         ),
-        content: Text('Are you sure you want to delete "${part.name}"?',
+        content: Text('Are you sure you want to deactivate "${part.name}"?',
             style: const TextStyle(color: Color(0xFF64748B))),
         actionsPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         actions: [
@@ -237,10 +209,10 @@ class _PartTableState extends State<PartTable> {
             onPressed: () async {
               Navigator.of(ctx).pop();
               try {
-                await context.read<PartProvider>().deletePart(part.id);
+                await context.read<PartProvider>().deactivatePart(part.id);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Part deleted successfully')),
+                    const SnackBar(content: Text('Part deactivated successfully')),
                   );
                 }
               } catch (e) {
@@ -254,10 +226,72 @@ class _PartTableState extends State<PartTable> {
                 }
               }
             },
-            child: const Text('Delete', style: TextStyle(fontWeight: FontWeight.w500)),
+            child: const Text('Deactivate', style: TextStyle(fontWeight: FontWeight.w500)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmActivate(BuildContext context, Part part) {
+    showDialog(
+      context: context,
+      barrierColor: const Color.fromRGBO(15, 23, 42, 0.5),
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFFFFFFFF),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: const Text(
+          'Activate Part',
+          style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600),
+        ),
+        content: Text('Are you sure you want to activate "${part.name}"?',
+            style: const TextStyle(color: Color(0xFF64748B))),
+        actionsPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            style: ButtonStyle(
+              foregroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.hovered)) return const Color(0xFF4F46E5);
+                return const Color(0xFF64748B);
+              }),
+            ),
+            child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.w500)),
+          ),
+          const SizedBox(width: 8),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.green,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+            ),
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              try {
+                await context.read<PartProvider>().activatePart(part.id);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Part activated successfully')),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(e.toString().replaceAll('Exception: ', '')),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              }
+            },
+            child: const Text('Activate', style: TextStyle(fontWeight: FontWeight.w500)),
           ),
         ],
       ),
     );
   }
 }
+

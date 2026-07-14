@@ -23,6 +23,11 @@ class AppBottomNavigation extends StatelessWidget {
           label: 'Dashboard',
         ),
         NavigationDestination(
+          icon: Icon(Icons.auto_graph_outlined),
+          selectedIcon: Icon(Icons.auto_graph),
+          label: 'Sales',
+        ),
+        NavigationDestination(
           icon: Icon(Icons.inventory_2_outlined),
           selectedIcon: Icon(Icons.inventory_2),
           label: 'Parts',

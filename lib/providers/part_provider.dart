@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/part.dart';
 import '../services/part_service.dart';
 
+enum ActiveFilter { active, inactive, all }
+
 class PartProvider with ChangeNotifier {
   final PartService _service = PartService();
 
@@ -9,18 +11,36 @@ class PartProvider with ChangeNotifier {
   bool _isLoading = false;
   String? _error;
   String? _selectedCategory;
+  ActiveFilter _activeFilter = ActiveFilter.active;
 
   List<Part> get parts {
-    if (_selectedCategory == null) return _parts;
-    return _parts.where((p) => p.category == _selectedCategory).toList();
+    var filtered = _parts;
+    
+    if (_activeFilter == ActiveFilter.active) {
+      filtered = filtered.where((p) => p.isActive).toList();
+    } else if (_activeFilter == ActiveFilter.inactive) {
+      filtered = filtered.where((p) => !p.isActive).toList();
+    }
+
+    if (_selectedCategory != null) {
+      filtered = filtered.where((p) => p.category == _selectedCategory).toList();
+    }
+    
+    return filtered;
   }
   
   bool get isLoading => _isLoading;
   String? get error => _error;
   String? get selectedCategory => _selectedCategory;
+  ActiveFilter get activeFilter => _activeFilter;
 
   void setCategoryFilter(String? category) {
     _selectedCategory = category;
+    notifyListeners();
+  }
+
+  void setActiveFilter(ActiveFilter filter) {
+    _activeFilter = filter;
     notifyListeners();
   }
 
@@ -77,11 +97,27 @@ class PartProvider with ChangeNotifier {
     }
   }
 
-  Future<void> deletePart(int id) async {
+  Future<void> deactivatePart(int id) async {
     try {
-      await _service.deletePart(id);
-      _parts.removeWhere((p) => p.id == id);
-      notifyListeners();
+      await _service.deactivatePart(id);
+      final index = _parts.indexWhere((p) => p.id == id);
+      if (index != -1) {
+        _parts[index] = _parts[index].copyWith(isActive: false);
+        notifyListeners();
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> activatePart(int id) async {
+    try {
+      await _service.activatePart(id);
+      final index = _parts.indexWhere((p) => p.id == id);
+      if (index != -1) {
+        _parts[index] = _parts[index].copyWith(isActive: true);
+        notifyListeners();
+      }
     } catch (e) {
       rethrow;
     }

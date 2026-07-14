@@ -27,6 +27,7 @@ class StockMovement {
   final MovementType movementType;
   final int quantity;
   final String? reason;
+  final double? unitPrice;
   final DateTime movementDate;
   final int? remainingStock;    // computed by window function in backend
 
@@ -37,6 +38,7 @@ class StockMovement {
     required this.movementType,
     required this.quantity,
     this.reason,
+    this.unitPrice,
     required this.movementDate,
     this.remainingStock,
   });
@@ -49,6 +51,9 @@ class StockMovement {
       movementType: MovementType.fromString(json['movement_type'] as String),
       quantity: json['quantity'] as int,
       reason: json['reason'] as String?,
+      unitPrice: json['unit_price'] != null
+          ? double.tryParse(json['unit_price'].toString())
+          : null,
       movementDate: DateTime.parse(json['movement_date'] as String),
       remainingStock: json['remaining_stock'] != null
           ? int.tryParse(json['remaining_stock'].toString())
@@ -71,6 +76,7 @@ class StockMovement {
     MovementType? movementType,
     int? quantity,
     String? reason,
+    double? unitPrice,
     DateTime? movementDate,
     int? remainingStock,
   }) {
@@ -81,6 +87,7 @@ class StockMovement {
       movementType: movementType ?? this.movementType,
       quantity: quantity ?? this.quantity,
       reason: reason ?? this.reason,
+      unitPrice: unitPrice ?? this.unitPrice,
       movementDate: movementDate ?? this.movementDate,
       remainingStock: remainingStock ?? this.remainingStock,
     );

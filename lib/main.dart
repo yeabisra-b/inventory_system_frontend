@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'providers/category_provider.dart';
 import 'providers/part_provider.dart';
 import 'providers/stock_movement_provider.dart';
+import 'providers/dashboard_provider.dart';
 import 'screens/main_screen.dart';
 
 void main() {
@@ -13,6 +14,7 @@ void main() {
         ChangeNotifierProvider(create: (_) => CategoryProvider()),
         ChangeNotifierProvider(create: (_) => PartProvider()),
         ChangeNotifierProvider(create: (_) => StockMovementProvider()),
+        ChangeNotifierProvider(create: (_) => DashboardProvider()),
       ],
       child: const MyApp(),
     ),

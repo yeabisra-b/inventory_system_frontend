@@ -3,9 +3,11 @@ class Part {
   final String name;
   final String? description;
   final int categoryId;
-  final String? category; // Added to support category name from search/join
+  final String? category;
   final int quantity;
-  final double? unitPrice;
+  final double unitPrice;
+  final int lowBound;
+  final bool isActive;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -16,7 +18,9 @@ class Part {
     required this.categoryId,
     this.category,
     required this.quantity,
-    this.unitPrice,
+    required this.unitPrice,
+    this.lowBound = 0,
+    this.isActive = true,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -29,23 +33,22 @@ class Part {
       categoryId: json['category_id'] as int,
       category: json['category'] as String?,
       quantity: json['quantity'] as int,
-      unitPrice: json['unit_price'] != null
-          ? double.tryParse(json['unit_price'].toString())
-          : null,
+      unitPrice: double.tryParse(json['unit_price']?.toString() ?? '') ?? 0.0,
+      lowBound: json['low_bound'] as int? ?? 0,
+      isActive: json['is_active'] as bool? ?? true,
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
     );
   }
 
-  /// Serializes to JSON for create/update requests.
-  /// Uses `category` (name) for creation, `category_id` for updates.
   Map<String, dynamic> toJson() {
     return {
       'name': name,
-      if (description != null) 'description': description,
+      if (description != null && description!.isNotEmpty) 'description': description,
       'category_id': categoryId,
       'quantity': quantity,
-      if (unitPrice != null) 'unit_price': unitPrice,
+      'unit_price': unitPrice,
+      'low_bound': lowBound,
     };
   }
 
@@ -57,6 +60,8 @@ class Part {
     String? category,
     int? quantity,
     double? unitPrice,
+    int? lowBound,
+    bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -68,6 +73,8 @@ class Part {
       category: category ?? this.category,
       quantity: quantity ?? this.quantity,
       unitPrice: unitPrice ?? this.unitPrice,
+      lowBound: lowBound ?? this.lowBound,
+      isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

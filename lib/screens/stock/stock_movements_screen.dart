@@ -931,51 +931,9 @@ class _MovementsTable extends StatelessWidget {
   });
 
   DataColumn _col(String label, _SortCol? col) {
-    const accent = Color(0xFF4F46E5);
-    final isActive = col != null && sortBy == col;
-
     return DataColumn(
       onSort: col != null ? (i, asc) => onSort(col) : null,
-      label: col == null
-          ? Text(label,
-              style: const TextStyle(fontWeight: FontWeight.w600))
-          : GestureDetector(
-              onTap: () => onSort(col),
-              child: MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: isActive ? accent : const Color(0xFF0F172A),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      child: isActive
-                          ? Icon(
-                              ascending
-                                  ? Icons.arrow_upward
-                                  : Icons.arrow_downward,
-                              key: ValueKey('${col.name}_$ascending'),
-                              size: 13,
-                              color: accent,
-                            )
-                          : Icon(
-                              Icons.unfold_more,
-                              key: ValueKey('${col.name}_inactive'),
-                              size: 13,
-                              color: Colors.grey.shade400,
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
     );
   }
 

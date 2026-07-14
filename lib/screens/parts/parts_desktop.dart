@@ -51,6 +51,33 @@ class _PartsDesktopState extends State<PartsDesktop> {
                         child: PartSearchBar(focusNode: _searchFocusNode),
                       ),
                       const SizedBox(width: 16),
+                      SegmentedButton<ActiveFilter>(
+                        segments: const [
+                          ButtonSegment(
+                            value: ActiveFilter.active,
+                            label: Text('Active'),
+                            icon: Icon(Icons.check_circle_outline, size: 18),
+                          ),
+                          ButtonSegment(
+                            value: ActiveFilter.inactive,
+                            label: Text('Inactive'),
+                            icon: Icon(Icons.cancel_outlined, size: 18),
+                          ),
+                          ButtonSegment(
+                            value: ActiveFilter.all,
+                            label: Text('All'),
+                            icon: Icon(Icons.all_inclusive, size: 18),
+                          ),
+                        ],
+                        selected: {provider.activeFilter},
+                        onSelectionChanged: (Set<ActiveFilter> selection) {
+                          provider.setActiveFilter(selection.first);
+                        },
+                        style: SegmentedButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
                       const AddPartButton(),
                     ],
                   ),

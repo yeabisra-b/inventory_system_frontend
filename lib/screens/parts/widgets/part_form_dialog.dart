@@ -22,6 +22,7 @@ class _PartFormDialogState extends State<PartFormDialog> {
   late TextEditingController _descriptionController;
   late TextEditingController _quantityController;
   late TextEditingController _unitPriceController;
+  late TextEditingController _lowBoundController;
   
   Category? _selectedCategory;
   bool _isLoading = false;
@@ -32,7 +33,8 @@ class _PartFormDialogState extends State<PartFormDialog> {
     _nameController = TextEditingController(text: widget.part?.name ?? '');
     _descriptionController = TextEditingController(text: widget.part?.description ?? '');
     _quantityController = TextEditingController(text: widget.part?.quantity.toString() ?? '0');
-    _unitPriceController = TextEditingController(text: widget.part?.unitPrice?.toString() ?? '');
+    _unitPriceController = TextEditingController(text: widget.part?.unitPrice.toStringAsFixed(2) ?? '');
+    _lowBoundController = TextEditingController(text: widget.part?.lowBound.toString() ?? '0');
   }
 
   @override
@@ -41,6 +43,7 @@ class _PartFormDialogState extends State<PartFormDialog> {
     _descriptionController.dispose();
     _quantityController.dispose();
     _unitPriceController.dispose();
+    _lowBoundController.dispose();
     super.dispose();
   }
   
@@ -63,7 +66,8 @@ class _PartFormDialogState extends State<PartFormDialog> {
         categoryId: _selectedCategory!.id,
         category: _selectedCategory!.name,
         quantity: int.parse(_quantityController.text.trim()),
-        unitPrice: _unitPriceController.text.trim().isEmpty ? null : double.parse(_unitPriceController.text.trim()),
+        unitPrice: double.parse(_unitPriceController.text.trim()),
+        lowBound: int.tryParse(_lowBoundController.text.trim()) ?? 0,
         createdAt: widget.part?.createdAt ?? DateTime.now(),
         updatedAt: DateTime.now(),
       );
@@ -191,11 +195,24 @@ class _PartFormDialogState extends State<PartFormDialog> {
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _unitPriceController,
-                      decoration: _buildInputDecoration('Unit Price').copyWith(prefixText: '\$ '),
+                      decoration: _buildInputDecoration('Unit Price *').copyWith(prefixText: '\$ '),
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       validator: (v) {
+                        if (v == null || v.trim().isEmpty) return 'Required';
+                        if (double.tryParse(v.trim()) == null) return 'Must be a valid number';
+                        if (double.parse(v.trim()) < 0) return 'Must be 0 or greater';
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _lowBoundController,
+                      decoration: _buildInputDecoration('Low Stock Alert Threshold'),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      validator: (v) {
                         if (v != null && v.trim().isNotEmpty) {
-                          if (double.tryParse(v.trim()) == null) return 'Must be a valid number';
+                          if (int.tryParse(v.trim()) == null) return 'Must be a valid integer';
                         }
                         return null;
                       },
