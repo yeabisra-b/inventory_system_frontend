@@ -37,12 +37,13 @@ class _PartSearchBarState extends State<PartSearchBar> {
         hintText: 'Search parts...',
         prefixIcon: const Icon(Icons.search, size: 20),
         isDense: true,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
         filled: true,
         fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
+        ),
       ),
       onSubmitted: _onSearch,
       onChanged: (value) {

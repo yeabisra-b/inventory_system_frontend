@@ -6,8 +6,9 @@ import 'api_config.dart';
 
 class DashboardService {
   Future<DashboardStats> getDashboardStats() async {
-    final response =
-        await http.get(Uri.parse('${ApiConfig.baseUrl}/dashboard'));
+    final response = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}/dashboard'),
+    );
     if (response.statusCode == 200) {
       return DashboardStats.fromJson(jsonDecode(response.body));
     } else {

@@ -28,10 +28,7 @@ class _PartsDesktopState extends State<PartsDesktop> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Parts'),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text('Parts'), elevation: 0),
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () {
@@ -103,9 +100,13 @@ class _PartsDesktopState extends State<PartsDesktop> {
                                 padding: const EdgeInsets.only(right: 8.0),
                                 child: FilterChip(
                                   label: Text(category.name),
-                                  selected: provider.selectedCategory == category.name,
+                                  selected:
+                                      provider.selectedCategory ==
+                                      category.name,
                                   onSelected: (selected) {
-                                    provider.setCategoryFilter(selected ? category.name : null);
+                                    provider.setCategoryFilter(
+                                      selected ? category.name : null,
+                                    );
                                   },
                                 ),
                               );
@@ -125,14 +126,14 @@ class _PartsDesktopState extends State<PartsDesktop> {
                       child: provider.isLoading
                           ? const Center(child: CircularProgressIndicator())
                           : provider.error != null
-                              ? ErrorState(
-                                  message: provider.error!,
-                                  onRetry: () =>
-                                      context.read<PartProvider>().loadParts(),
-                                )
-                              : provider.parts.isEmpty
-                                  ? const EmptyState()
-                                  : const PartTable(),
+                          ? ErrorState(
+                              message: provider.error!,
+                              onRetry: () =>
+                                  context.read<PartProvider>().loadParts(),
+                            )
+                          : provider.parts.isEmpty
+                          ? const EmptyState()
+                          : const PartTable(),
                     ),
                   ),
                 ],

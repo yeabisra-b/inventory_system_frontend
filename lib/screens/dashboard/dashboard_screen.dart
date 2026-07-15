@@ -11,7 +11,7 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
@@ -38,7 +38,11 @@ class DashboardScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                  Icon(
+                    Icons.error_outline,
+                    size: 48,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                   const SizedBox(height: 16),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -82,41 +86,12 @@ class DashboardScreen extends StatelessWidget {
                     _buildSalesChart(context, provider),
                     const SizedBox(height: 24),
                   ],
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      if (constraints.maxWidth > 800) {
-                        return SizedBox(
-                          height: 400,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: _buildLowStockList(context, stats.lowStockParts),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: _buildRecentMovementsList(context, stats.recentMovements),
-                              ),
-                            ],
-                          ),
-                        );
-                      } else {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            SizedBox(
-                              height: 350,
-                              child: _buildLowStockList(context, stats.lowStockParts),
-                            ),
-                            const SizedBox(height: 16),
-                            SizedBox(
-                              height: 350,
-                              child: _buildRecentMovementsList(context, stats.recentMovements),
-                            ),
-                          ],
-                        );
-                      }
-                    },
+                  SizedBox(
+                    height: 350,
+                    child: _buildLowStockList(
+                      context,
+                      stats.lowStockParts,
+                    ),
                   ),
                 ],
               ),
@@ -131,14 +106,16 @@ class DashboardScreen extends StatelessWidget {
     final formatCurrency = NumberFormat.currency(symbol: '\$');
     return LayoutBuilder(
       builder: (context, constraints) {
-        int crossAxisCount = constraints.maxWidth > 800 ? 4 : (constraints.maxWidth > 400 ? 2 : 1);
+        int crossAxisCount = constraints.maxWidth > 800 ? 4 : 2;
+        double childAspectRatio = constraints.maxWidth > 800 ? 2.5 : 1.75;
+        
         return GridView.count(
           crossAxisCount: crossAxisCount,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: 2.5,
+          childAspectRatio: childAspectRatio,
           children: [
             _StatCard(
               title: 'Total Parts',
@@ -156,7 +133,7 @@ class DashboardScreen extends StatelessWidget {
               title: 'Stock Value',
               value: formatCurrency.format(stats.totalStockValue),
               icon: Icons.attach_money,
-              color: Colors.green,
+              color: Theme.of(context).colorScheme.secondary,
             ),
             _StatCard(
               title: 'Low Stock Alerts',
@@ -166,7 +143,7 @@ class DashboardScreen extends StatelessWidget {
             ),
           ],
         );
-      }
+      },
     );
   }
 
@@ -195,27 +172,37 @@ class DashboardScreen extends StatelessWidget {
               ),
               titlesData: FlTitlesData(
                 show: true,
-                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 30,
                     interval: 1,
                     getTitlesWidget: (value, meta) {
-                      if (value.toInt() < 0 || value.toInt() >= provider.dailySales.length) {
+                      if (value.toInt() < 0 ||
+                          value.toInt() >= provider.dailySales.length) {
                         return const Text('');
                       }
                       // Show title only every 5 days or first/last to avoid crowding
-                      if (value.toInt() % 5 != 0 && value.toInt() != provider.dailySales.length - 1 && value.toInt() != 0) {
-                         return const Text('');
+                      if (value.toInt() % 5 != 0 &&
+                          value.toInt() != provider.dailySales.length - 1 &&
+                          value.toInt() != 0) {
+                        return const Text('');
                       }
                       final date = provider.dailySales[value.toInt()].date;
                       return Padding(
                         padding: const EdgeInsets.only(top: 8.0),
                         child: Text(
                           DateFormat('MM/dd').format(date),
-                          style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       );
                     },
@@ -228,8 +215,13 @@ class DashboardScreen extends StatelessWidget {
                     reservedSize: 42,
                     getTitlesWidget: (value, meta) {
                       return Text(
-                        NumberFormat.compactCurrency(symbol: '\$').format(value),
-                        style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant),
+                        NumberFormat.compactCurrency(
+                          symbol: '\$',
+                        ).format(value),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       );
                     },
                   ),
@@ -237,7 +229,9 @@ class DashboardScreen extends StatelessWidget {
               ),
               borderData: FlBorderData(
                 show: true,
-                border: Border.all(color: theme.colorScheme.surfaceContainerHighest),
+                border: Border.all(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                ),
               ),
               lineBarsData: [
                 LineChartBarData(
@@ -263,16 +257,19 @@ class DashboardScreen extends StatelessWidget {
   }
 
   double _getLeftInterval(DashboardProvider provider) {
-     if (provider.dailySales.isEmpty) return 100;
-     double max = 0;
-     for (var sale in provider.dailySales) {
-       if (sale.totalSales > max) max = sale.totalSales;
-     }
-     if (max == 0) return 100;
-     return (max / 5).ceilToDouble();
+    if (provider.dailySales.isEmpty) return 100;
+    double max = 0;
+    for (var sale in provider.dailySales) {
+      if (sale.totalSales > max) max = sale.totalSales;
+    }
+    if (max == 0) return 100;
+    return (max / 5).ceilToDouble();
   }
 
-  Widget _buildLowStockList(BuildContext context, List<Map<String, dynamic>> items) {
+  Widget _buildLowStockList(
+    BuildContext context,
+    List<Map<String, dynamic>> items,
+  ) {
     final theme = Theme.of(context);
     return Card(
       elevation: 2,
@@ -288,7 +285,9 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   'Low Stock Alerts',
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -309,7 +308,10 @@ class DashboardScreen extends StatelessWidget {
                   return ListTile(
                     title: Text(item['name'] ?? 'Unknown Part'),
                     trailing: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.orange.withAlpha(30),
                         borderRadius: BorderRadius.circular(16),
@@ -317,7 +319,10 @@ class DashboardScreen extends StatelessWidget {
                       ),
                       child: Text(
                         '${item['quantity']} left',
-                        style: const TextStyle(color: Colors.deepOrange, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          color: Colors.deepOrange,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   );
@@ -329,71 +334,7 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildRecentMovementsList(BuildContext context, List<Map<String, dynamic>> items) {
-    final theme = Theme.of(context);
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                const Icon(Icons.history, color: Colors.blue),
-                const SizedBox(width: 8),
-                Text(
-                  'Recent Movements',
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          if (items.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(32.0),
-              child: Center(child: Text('No recent movements')),
-            )
-          else
-            Expanded(
-              child: ListView.separated(
-                itemCount: items.length,
-                separatorBuilder: (context, index) => const Divider(height: 1),
-                itemBuilder: (context, index) {
-                  final item = items[index];
-                  final isOut = item['movement_type'] == 'out';
-                  final dateStr = item['movement_date'] as String?;
-                  final date = dateStr != null ? DateTime.tryParse(dateStr) : null;
-                  
-                  return ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: (isOut ? Colors.red : Colors.green).withAlpha(30),
-                      child: Icon(
-                        isOut ? Icons.arrow_downward : Icons.arrow_upward,
-                        color: isOut ? Colors.red : Colors.green,
-                        size: 18,
-                      ),
-                    ),
-                    title: Text(item['part_name'] ?? 'Unknown Part'),
-                    subtitle: Text(date != null ? DateFormat('MMM dd, yyyy HH:mm').format(date) : ''),
-                    trailing: Text(
-                      '${isOut ? "-" : "+"}${item['quantity']}',
-                      style: TextStyle(
-                        color: isOut ? Colors.red : Colors.green,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+
 }
 
 class _StatCard extends StatelessWidget {
@@ -414,44 +355,100 @@ class _StatCard extends StatelessWidget {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: color.withAlpha(30),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: color, size: 32),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 200) {
+            // Compact mobile layout
+            return Padding(
+              padding: const EdgeInsets.all(12.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: color.withAlpha(30),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Icon(icon, color: color, size: 20),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          value,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
                   Text(
                     title,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: 14,
+                      fontSize: 12,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    value,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 24,
+                ],
+              ),
+            );
+          } else {
+            // Desktop/Tablet layout
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: color.withAlpha(30),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(icon, color: color, size: 32),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontSize: 14,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          value,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 24,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
+            );
+          }
+        },
       ),
     );
   }

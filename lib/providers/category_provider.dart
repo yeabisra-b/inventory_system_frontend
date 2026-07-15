@@ -4,7 +4,7 @@ import '../services/category_service.dart';
 
 class CategoryProvider with ChangeNotifier {
   final CategoryService _service = CategoryService();
-  
+
   List<Category> _categories = [];
   bool _isLoading = false;
   String? _error;

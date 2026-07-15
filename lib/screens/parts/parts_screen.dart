@@ -17,4 +17,3 @@ class PartsScreen extends StatelessWidget {
     );
   }
 }
-

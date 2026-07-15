@@ -23,13 +23,13 @@ enum MovementType {
 class StockMovement {
   final int id;
   final int partId;
-  final String? partName;       // joined from parts table
+  final String? partName; // joined from parts table
   final MovementType movementType;
   final int quantity;
   final String? reason;
   final double? unitPrice;
   final DateTime movementDate;
-  final int? remainingStock;    // computed by window function in backend
+  final int? remainingStock; // computed by window function in backend
 
   const StockMovement({
     required this.id,

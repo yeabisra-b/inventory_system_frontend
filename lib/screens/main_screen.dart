@@ -53,10 +53,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final content = IndexedStack(
-      index: _selectedIndex,
-      children: _screens,
-    );
+    final content = IndexedStack(index: _selectedIndex, children: _screens);
 
     return LayoutBuilder(
       builder: (context, constraints) {

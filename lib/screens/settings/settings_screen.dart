@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +11,10 @@ import '../../providers/category_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/part_provider.dart';
 import '../../providers/stock_movement_provider.dart';
+import '../../providers/theme_controller.dart';
 import '../../services/api_config.dart';
+import '../about/about_app_screen.dart';
+import '../about/about_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -32,33 +35,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
 
       if (response.statusCode != 200) {
-        _showSnackBar('Export failed. Server returned ${response.statusCode}.', isError: true);
+        _showSnackBar(
+          'Export failed. Server returned ${response.statusCode}.',
+          isError: true,
+        );
         return;
       }
 
       final timestamp = DateFormat('yyyy-MM-dd_HH-mm').format(DateTime.now());
       final defaultName = 'inventory_backup_$timestamp.json';
 
+      // Pretty-print the JSON for readability
+      final prettyJson = const JsonEncoder.withIndent(
+        '  ',
+      ).convert(jsonDecode(response.body));
+      final bytes = utf8.encode(prettyJson);
+
       final outputPath = await FilePicker.saveFile(
         dialogTitle: 'Save Backup File',
         fileName: defaultName,
         type: FileType.custom,
         allowedExtensions: ['json'],
+        bytes: Uint8List.fromList(bytes),
       );
 
       if (outputPath == null) return; // user cancelled
 
-      final file = File(outputPath);
-      // Pretty-print the JSON for readability
-      final prettyJson = const JsonEncoder.withIndent('  ').convert(
-        jsonDecode(response.body),
-      );
-      await file.writeAsString(prettyJson);
-
       if (!mounted) return;
       _showSnackBar('Backup saved successfully!');
     } catch (e) {
-      _showSnackBar('Could not export backup. Please try again.', isError: true);
+      _showSnackBar(
+        'Could not export backup. Please try again.',
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }
@@ -80,9 +89,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.red.shade600,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade600),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Restore'),
           ),
@@ -100,10 +107,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         allowedExtensions: ['json'],
       );
 
-      if (result == null || result.files.single.path == null) return;
+      if (result == null) return;
 
-      final file = File(result.files.single.path!);
-      final contents = await file.readAsString();
+      final fileBytes = await result.files.single.readAsBytes();
+      final contents = utf8.decode(fileBytes);
 
       // Validate JSON structure before sending
       final data = jsonDecode(contents);
@@ -125,7 +132,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
 
       if (response.statusCode != 200) {
-        _showSnackBar('Import failed. Server returned ${response.statusCode}.', isError: true);
+        _showSnackBar(
+          'Import failed. Server returned ${response.statusCode}.',
+          isError: true,
+        );
         return;
       }
 
@@ -139,7 +149,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
       _showSnackBar('Backup restored successfully!');
     } catch (e) {
-      _showSnackBar('Could not import backup. Please try again.', isError: true);
+      _showSnackBar(
+        'Could not import backup. Please try again.',
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => _isImporting = false);
     }
@@ -150,7 +163,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red.shade600 : const Color(0xFF4F46E5),
+        backgroundColor: isError
+            ? Theme.of(context).colorScheme.error
+            : Theme.of(context).colorScheme.primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         margin: const EdgeInsets.all(16),
@@ -175,6 +190,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
+          // ── Appearance Card ──
+          _SettingsSection(
+            icon: Icons.palette_rounded,
+            title: 'Appearance',
+            subtitle: 'Customize the application theme',
+            children: [
+              Consumer<ThemeController>(
+                builder: (context, themeController, child) {
+                  return Column(
+                    children: [
+                      RadioListTile<ThemeMode>(
+                        title: const Text('System Default'),
+                        subtitle: const Text(
+                          'Matches your operating system theme',
+                        ),
+                        value: ThemeMode.system,
+                        groupValue: themeController.currentThemeMode,
+                        onChanged: (mode) =>
+                            themeController.setThemeMode(mode!),
+                      ),
+                      RadioListTile<ThemeMode>(
+                        title: const Text('Light'),
+                        value: ThemeMode.light,
+                        groupValue: themeController.currentThemeMode,
+                        onChanged: (mode) =>
+                            themeController.setThemeMode(mode!),
+                      ),
+                      RadioListTile<ThemeMode>(
+                        title: const Text('Dark'),
+                        value: ThemeMode.dark,
+                        groupValue: themeController.currentThemeMode,
+                        onChanged: (mode) =>
+                            themeController.setThemeMode(mode!),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
           // ── Database Management Card ──
           _SettingsSection(
             icon: Icons.storage_rounded,
@@ -184,8 +240,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _ActionTile(
                 icon: Icons.upload_file_rounded,
                 iconColor: const Color(0xFF4F46E5),
-                title: 'Export Backup',
-                subtitle: 'Save all categories, parts, and movements as a JSON file',
+                title: 'Backup',
+                subtitle:
+                    'Save all categories, parts, and movements as a JSON file',
                 isLoading: _isExporting,
                 onTap: _isExporting ? null : _exportBackup,
               ),
@@ -193,7 +250,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _ActionTile(
                 icon: Icons.download_rounded,
                 iconColor: Colors.orange.shade700,
-                title: 'Restore Backup',
+                title: 'Restore',
                 subtitle: 'Import a previously exported backup file',
                 isLoading: _isImporting,
                 onTap: _isImporting ? null : _importBackup,
@@ -216,7 +273,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 subtitle: const Text('Version 1.0.0'),
-                leading: const Icon(Icons.inventory_rounded, color: Color(0xFF4F46E5)),
+                leading: const Icon(
+                  Icons.inventory_rounded,
+                  color: Color(0xFF4F46E5),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AboutAppScreen(),
+                    ),
+                  );
+                },
+              ),
+              const Divider(height: 1),
+              ListTile(
+                title: Text(
+                  'Developer',
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+                subtitle: const Text('Yeabisra Bizuwork'),
+                leading: Icon(
+                  Icons.person_outline_rounded,
+                  color: theme.colorScheme.primary,
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AboutScreen(),
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -247,7 +346,7 @@ class _SettingsSection extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.grey.shade200),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -257,7 +356,7 @@ class _SettingsSection extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
             child: Row(
               children: [
-                Icon(icon, color: const Color(0xFF4F46E5), size: 22),
+                Icon(icon, color: theme.colorScheme.primary, size: 22),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -337,7 +436,10 @@ class _ActionTile extends StatelessWidget {
               height: 20,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : Icon(Icons.chevron_right_rounded, color: Colors.grey.shade400),
+          : Icon(
+              Icons.chevron_right_rounded,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
     );
   }

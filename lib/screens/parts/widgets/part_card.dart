@@ -15,7 +15,7 @@ class PartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -31,24 +31,30 @@ class PartCard extends StatelessWidget {
                   child: Text(
                     part.name,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    part.category ?? 
-                    context.read<CategoryProvider>().categories
-                        .where((c) => c.id == part.categoryId)
-                        .firstOrNull?.name ?? 
-                    'Category: ${part.categoryId}',
+                    part.category ??
+                        context
+                            .read<CategoryProvider>()
+                            .categories
+                            .where((c) => c.id == part.categoryId)
+                            .firstOrNull
+                            ?.name ??
+                        'Category: ${part.categoryId}',
                     style: TextStyle(
                       color: colorScheme.onPrimaryContainer,
                       fontWeight: FontWeight.bold,
@@ -62,8 +68,8 @@ class PartCard extends StatelessWidget {
             Text(
               part.description ?? 'No description provided.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                color: colorScheme.onSurfaceVariant,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -75,7 +81,10 @@ class PartCard extends StatelessWidget {
               children: [
                 _buildInfoColumn(context, 'Quantity', part.quantity.toString()),
                 _buildInfoColumn(
-                    context, 'Unit Price', part.unitPrice?.toStringAsFixed(2) ?? '-'),
+                  context,
+                  'Unit Price',
+                  part.unitPrice?.toStringAsFixed(2) ?? '-',
+                ),
                 _buildInfoColumn(
                   context,
                   'Last Updated',
@@ -96,20 +105,34 @@ class PartCard extends StatelessWidget {
                       onPressed: () {
                         showDialog(
                           context: context,
-                          builder: (_) => StockMovementDialog(part: part, movementType: 'IN'),
+                          builder: (_) => StockMovementDialog(
+                            part: part,
+                            movementType: 'IN',
+                          ),
                         );
                       },
-                      icon: const Icon(Icons.add_circle, size: 18, color: Colors.green),
+                      icon: Icon(
+                        Icons.add_circle,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
                       label: const Text('In'),
                     ),
                     OutlinedButton.icon(
                       onPressed: () {
                         showDialog(
                           context: context,
-                          builder: (_) => StockMovementDialog(part: part, movementType: 'OUT'),
+                          builder: (_) => StockMovementDialog(
+                            part: part,
+                            movementType: 'OUT',
+                          ),
                         );
                       },
-                      icon: const Icon(Icons.remove_circle, size: 18, color: Colors.orange),
+                      icon: const Icon(
+                        Icons.remove_circle,
+                        size: 18,
+                        color: Colors.orange,
+                      ),
                       label: const Text('Out'),
                     ),
                     OutlinedButton(
@@ -128,19 +151,27 @@ class PartCard extends StatelessWidget {
                   child: part.isActive
                       ? TextButton.icon(
                           onPressed: () => _confirmDeactivate(context, part),
-                          style: TextButton.styleFrom(foregroundColor: Colors.red),
-                          icon: const Icon(Icons.delete),
-                          label: const Text('Deactivate'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.error,
+                          ),
+                          icon: Icon(Icons.delete),
+                          label: Text('Deactivate'),
                         )
                       : TextButton.icon(
                           onPressed: () => _confirmActivate(context, part),
-                          style: TextButton.styleFrom(foregroundColor: Colors.green),
+                          style: TextButton.styleFrom(
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.secondary,
+                          ),
                           icon: const Icon(Icons.restore),
                           label: const Text('Activate'),
                         ),
                 ),
               ],
-            )
+            ),
           ],
         ),
       ),
@@ -156,17 +187,21 @@ class PartCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
             onPressed: () async {
               Navigator.of(ctx).pop();
               try {
                 await context.read<PartProvider>().deactivatePart(part.id);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Part deactivated successfully')),
+                    const SnackBar(
+                      content: Text('Part deactivated successfully'),
+                    ),
                   );
                 }
               } catch (e) {
@@ -174,7 +209,7 @@ class PartCard extends StatelessWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(e.toString().replaceAll('Exception: ', '')),
-                      backgroundColor: Colors.red,
+                      backgroundColor: Theme.of(context).colorScheme.error,
                     ),
                   );
                 }
@@ -196,17 +231,21 @@ class PartCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.green),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.secondary,
+            ),
             onPressed: () async {
               Navigator.of(ctx).pop();
               try {
                 await context.read<PartProvider>().activatePart(part.id);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Part activated successfully')),
+                    const SnackBar(
+                      content: Text('Part activated successfully'),
+                    ),
                   );
                 }
               } catch (e) {
@@ -214,7 +253,7 @@ class PartCard extends StatelessWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(e.toString().replaceAll('Exception: ', '')),
-                      backgroundColor: Colors.red,
+                      backgroundColor: Theme.of(context).colorScheme.error,
                     ),
                   );
                 }
@@ -234,15 +273,15 @@ class PartCard extends StatelessWidget {
         Text(
           title,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
         ),
       ],
     );

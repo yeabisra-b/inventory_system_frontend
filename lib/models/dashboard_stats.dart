@@ -19,11 +19,13 @@ class DashboardStats {
       totalCategories: json['total_categories'] as int? ?? 0,
       totalStockValue:
           double.tryParse(json['total_stock_value'].toString()) ?? 0.0,
-      lowStockParts: (json['low_stock_parts'] as List<dynamic>?)
+      lowStockParts:
+          (json['low_stock_parts'] as List<dynamic>?)
               ?.map((e) => Map<String, dynamic>.from(e as Map))
               .toList() ??
           [],
-      recentMovements: (json['recent_movements'] as List<dynamic>?)
+      recentMovements:
+          (json['recent_movements'] as List<dynamic>?)
               ?.map((e) => Map<String, dynamic>.from(e as Map))
               .toList() ??
           [],

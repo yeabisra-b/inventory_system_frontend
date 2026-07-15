@@ -44,7 +44,8 @@ class Part {
   Map<String, dynamic> toJson() {
     return {
       'name': name,
-      if (description != null && description!.isNotEmpty) 'description': description,
+      if (description != null && description!.isNotEmpty)
+        'description': description,
       'category_id': categoryId,
       'quantity': quantity,
       'unit_price': unitPrice,

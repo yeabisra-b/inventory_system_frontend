@@ -27,7 +27,9 @@ class _StockMovementsScreenState extends State<StockMovementsScreen> {
       context.read<StockMovementProvider>().loadAllMovements();
     });
     _searchController.addListener(() {
-      setState(() => _searchQuery = _searchController.text.trim().toLowerCase());
+      setState(
+        () => _searchQuery = _searchController.text.trim().toLowerCase(),
+      );
     });
   }
 
@@ -50,7 +52,8 @@ class _StockMovementsScreenState extends State<StockMovementsScreen> {
 
   List<StockMovement> _applyFiltersAndSort(List<StockMovement> all) {
     var filtered = all.where((m) {
-      final matchesSearch = _searchQuery.isEmpty ||
+      final matchesSearch =
+          _searchQuery.isEmpty ||
           (m.partName?.toLowerCase().contains(_searchQuery) ?? false);
       final matchesType =
           _typeFilter == 'All' || m.movementType.toJsonString() == _typeFilter;
@@ -64,9 +67,9 @@ class _StockMovementsScreenState extends State<StockMovementsScreen> {
           cmp = a.movementDate.compareTo(b.movementDate);
           break;
         case _SortCol.partName:
-          cmp = (a.partName ?? '')
-              .toLowerCase()
-              .compareTo((b.partName ?? '').toLowerCase());
+          cmp = (a.partName ?? '').toLowerCase().compareTo(
+            (b.partName ?? '').toLowerCase(),
+          );
           break;
         case _SortCol.quantity:
           cmp = a.quantity.compareTo(b.quantity);
@@ -81,7 +84,7 @@ class _StockMovementsScreenState extends State<StockMovementsScreen> {
   void _showSortSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -107,22 +110,26 @@ class _StockMovementsScreenState extends State<StockMovementsScreen> {
                 active
                     ? (_ascending ? Icons.arrow_upward : Icons.arrow_downward)
                     : Icons.unfold_more,
-                color: active ? const Color(0xFF4F46E5) : Colors.grey,
+                color: active
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
                 size: 20,
               ),
               title: Text(
                 label,
                 style: TextStyle(
-                  fontWeight:
-                      active ? FontWeight.w600 : FontWeight.normal,
+                  fontWeight: active ? FontWeight.w600 : FontWeight.normal,
                   color: active
-                      ? const Color(0xFF4F46E5)
-                      : const Color(0xFF0F172A),
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               trailing: active
-                  ? const Icon(Icons.check,
-                      color: Color(0xFF4F46E5), size: 18)
+                  ? Icon(
+                      Icons.check,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 18,
+                    )
                   : null,
             );
           }
@@ -132,13 +139,16 @@ class _StockMovementsScreenState extends State<StockMovementsScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(20, 20, 20, 8),
-                  child: Text('Sort by',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                          color: Color(0xFF0F172A))),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                  child: Text(
+                    'Sort by',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
                 ),
                 tile('Timestamp', _SortCol.timestamp),
                 tile('Part Name', _SortCol.partName),
@@ -155,17 +165,17 @@ class _StockMovementsScreenState extends State<StockMovementsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
         elevation: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
+          children: [
             Text(
               'Stock Movements',
               style: TextStyle(
-                color: Color(0xFF0F172A),
+                color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
                 fontSize: 20,
               ),
@@ -173,7 +183,7 @@ class _StockMovementsScreenState extends State<StockMovementsScreen> {
             Text(
               'Track incoming and outgoing inventory transactions.',
               style: TextStyle(
-                color: Color(0xFF64748B),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
               ),
@@ -192,21 +202,27 @@ class _StockMovementsScreenState extends State<StockMovementsScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.error_outline,
-                      size: 48, color: Color(0xFFDC2626)),
+                  Icon(
+                    Icons.error_outline,
+                    size: 48,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                   const SizedBox(height: 16),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24.0),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
                     child: Text(
                       'We couldn\'t connect to the server. Please check your connection and try again.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF64748B)),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
                   FilledButton(
                     style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF4F46E5)),
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                    ),
                     onPressed: () => provider.loadAllMovements(),
                     child: const Text('Retry'),
                   ),
@@ -278,14 +294,13 @@ class _MobileLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasFilters =
-        searchController.text.isNotEmpty || typeFilter != 'All';
+    final hasFilters = searchController.text.isNotEmpty || typeFilter != 'All';
 
     return Column(
       children: [
         // ── Mobile filter bar ──────────────────────────────────────────
         Container(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Row(
             children: [
@@ -295,34 +310,47 @@ class _MobileLayout extends StatelessWidget {
                   controller: searchController,
                   decoration: InputDecoration(
                     hintText: 'Search part…',
-                    hintStyle:
-                        const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-                    prefixIcon: const Icon(Icons.search,
-                        color: Color(0xFF94A3B8), size: 18),
+                    hintStyle: TextStyle(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurfaceVariant.withAlpha(150),
+                      fontSize: 14,
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search,
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurfaceVariant.withAlpha(150),
+                      size: 18,
+                    ),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
+                    fillColor: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerLowest,
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide:
-                          const BorderSide(color: Color(0xFFCBD5E1)),
+                      borderSide: BorderSide(
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(
-                          color: Color(0xFF4F46E5), width: 1.5),
+                      borderSide: BorderSide(
+                        color: Theme.of(context).colorScheme.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               // Type filter chip
-              _TypeChipButton(
-                value: typeFilter,
-                onChanged: onTypeChanged,
-              ),
+              _TypeChipButton(value: typeFilter, onChanged: onTypeChanged),
               const SizedBox(width: 8),
               // Sort button
               InkWell(
@@ -332,12 +360,17 @@ class _MobileLayout extends StatelessWidget {
                   height: 40,
                   width: 40,
                   decoration: BoxDecoration(
-                    border: Border.all(color: const Color(0xFFCBD5E1)),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
                     borderRadius: BorderRadius.circular(8),
-                    color: const Color(0xFFF8FAFC),
+                    color: Theme.of(context).colorScheme.surfaceContainerLowest,
                   ),
-                  child: const Icon(Icons.sort_rounded,
-                      color: Color(0xFF64748B), size: 20),
+                  child: Icon(
+                    Icons.sort_rounded,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    size: 20,
+                  ),
                 ),
               ),
             ],
@@ -353,8 +386,7 @@ class _MobileLayout extends StatelessWidget {
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                   itemCount: rows.length,
-                  itemBuilder: (context, i) =>
-                      _MovementCard(movement: rows[i]),
+                  itemBuilder: (context, i) => _MovementCard(movement: rows[i]),
                 ),
         ),
       ],
@@ -370,10 +402,10 @@ class _TypeChipButton extends StatelessWidget {
   const _TypeChipButton({required this.value, required this.onChanged});
 
   String get _label => switch (value) {
-        'IN' => 'In',
-        'OUT' => 'Out',
-        _ => 'All',
-      };
+    'IN' => 'In',
+    'OUT' => 'Out',
+    _ => 'All',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -390,13 +422,14 @@ class _TypeChipButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           border: Border.all(
-              color: value != 'All'
-                  ? const Color(0xFF4F46E5)
-                  : const Color(0xFFCBD5E1)),
+            color: value != 'All'
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.outline,
+          ),
           borderRadius: BorderRadius.circular(8),
           color: value != 'All'
-              ? const Color(0xFFEEF2FF)
-              : const Color(0xFFF8FAFC),
+              ? Theme.of(context).colorScheme.primaryContainer
+              : Theme.of(context).colorScheme.surfaceContainerLowest,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -407,16 +440,18 @@ class _TypeChipButton extends StatelessWidget {
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
                 color: value != 'All'
-                    ? const Color(0xFF4F46E5)
-                    : const Color(0xFF64748B),
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(width: 4),
-            Icon(Icons.expand_more,
-                size: 16,
-                color: value != 'All'
-                    ? const Color(0xFF4F46E5)
-                    : const Color(0xFF64748B)),
+            Icon(
+              Icons.expand_more,
+              size: 16,
+              color: value != 'All'
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ],
         ),
       ),
@@ -443,25 +478,28 @@ class _MobileStatsStrip extends StatelessWidget {
       child: Row(
         children: [
           _MiniStat(
-              icon: Icons.swap_horiz_rounded,
-              iconBg: const Color(0xFFEEF2FF),
-              iconColor: const Color(0xFF4F46E5),
-              label: 'Total',
-              value: movements.length.toString()),
+            icon: Icons.swap_horiz_rounded,
+            iconBg: Theme.of(context).colorScheme.primaryContainer,
+            iconColor: Theme.of(context).colorScheme.primary,
+            label: 'Total',
+            value: movements.length.toString(),
+          ),
           const SizedBox(width: 8),
           _MiniStat(
-              icon: Icons.trending_up_rounded,
-              iconBg: const Color(0xFFDCFCE7),
-              iconColor: const Color(0xFF15803D),
-              label: 'In',
-              value: '+$totalIn'),
+            icon: Icons.trending_up_rounded,
+            iconBg: Theme.of(context).colorScheme.secondaryContainer,
+            iconColor: Theme.of(context).colorScheme.secondary,
+            label: 'In',
+            value: '+$totalIn',
+          ),
           const SizedBox(width: 8),
           _MiniStat(
-              icon: Icons.trending_down_rounded,
-              iconBg: const Color(0xFFFEE2E2),
-              iconColor: const Color(0xFFB91C1C),
-              label: 'Out',
-              value: '-$totalOut'),
+            icon: Icons.trending_down_rounded,
+            iconBg: Theme.of(context).colorScheme.errorContainer,
+            iconColor: Theme.of(context).colorScheme.error,
+            label: 'Out',
+            value: '-$totalOut',
+          ),
         ],
       ),
     );
@@ -489,9 +527,11 @@ class _MiniStat extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
         ),
         child: Row(
           children: [
@@ -499,7 +539,9 @@ class _MiniStat extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                  color: iconBg, borderRadius: BorderRadius.circular(6)),
+                color: iconBg,
+                borderRadius: BorderRadius.circular(6),
+              ),
               child: Icon(icon, color: iconColor, size: 16),
             ),
             const SizedBox(width: 8),
@@ -507,14 +549,21 @@ class _MiniStat extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: const TextStyle(
-                          color: Color(0xFF64748B), fontSize: 10)),
-                  Text(value,
-                      style: const TextStyle(
-                          color: Color(0xFF0F172A),
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14)),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 10,
+                    ),
+                  ),
+                  Text(
+                    value,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -542,9 +591,9 @@ class _MovementCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -558,29 +607,31 @@ class _MovementCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     movement.partName ?? 'Part #${movement.partId}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF0F172A),
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 15,
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: isIn
-                        ? const Color(0xFFDCFCE7)
-                        : const Color(0xFFFEE2E2),
+                        ? Theme.of(context).colorScheme.secondaryContainer
+                        : Theme.of(context).colorScheme.errorContainer,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     isIn ? 'Stock In' : 'Stock Out',
                     style: TextStyle(
                       color: isIn
-                          ? const Color(0xFF15803D)
-                          : const Color(0xFFB91C1C),
+                          ? Theme.of(context).colorScheme.secondary
+                          : Theme.of(context).colorScheme.error,
                       fontWeight: FontWeight.w600,
                       fontSize: 11,
                     ),
@@ -595,17 +646,17 @@ class _MovementCard extends StatelessWidget {
                 // Qty delta
                 _CardPill(
                   icon: isIn ? Icons.add : Icons.remove,
-                  iconColor:
-                      isIn ? const Color(0xFF15803D) : const Color(0xFFB91C1C),
-                  label:
-                      '${isIn ? '+' : '-'}${movement.quantity} units',
+                  iconColor: isIn
+                      ? Theme.of(context).colorScheme.secondary
+                      : Theme.of(context).colorScheme.error,
+                  label: '${isIn ? '+' : '-'}${movement.quantity} units',
                 ),
                 const SizedBox(width: 8),
                 // Remaining stock
                 if (movement.remainingStock != null)
                   _CardPill(
                     icon: Icons.inventory_2_outlined,
-                    iconColor: const Color(0xFF4F46E5),
+                    iconColor: Theme.of(context).colorScheme.primary,
                     label: '${movement.remainingStock} left',
                   ),
                 const Spacer(),
@@ -613,12 +664,22 @@ class _MovementCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(dateStr,
-                        style: const TextStyle(
-                            color: Color(0xFF64748B), fontSize: 12)),
-                    Text(timeStr,
-                        style: const TextStyle(
-                            color: Color(0xFF94A3B8), fontSize: 11)),
+                    Text(
+                      dateStr,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
+                    ),
+                    Text(
+                      timeStr,
+                      style: TextStyle(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurfaceVariant.withAlpha(150),
+                        fontSize: 11,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -628,14 +689,23 @@ class _MovementCard extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.info_outline,
-                      size: 13, color: Color(0xFF94A3B8)),
+                  Icon(
+                    Icons.info_outline,
+                    size: 13,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurfaceVariant.withAlpha(150),
+                  ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       movement.reason!,
-                      style: const TextStyle(
-                          color: Color(0xFF94A3B8), fontSize: 12),
+                      style: TextStyle(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurfaceVariant.withAlpha(150),
+                        fontSize: 12,
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -654,26 +724,34 @@ class _CardPill extends StatelessWidget {
   final Color iconColor;
   final String label;
 
-  const _CardPill(
-      {required this.icon, required this.iconColor, required this.label});
+  const _CardPill({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 12, color: iconColor),
           const SizedBox(width: 4),
-          Text(label,
-              style: TextStyle(
-                  color: iconColor, fontSize: 12, fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: TextStyle(
+              color: iconColor,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );
@@ -707,8 +785,7 @@ class _DesktopLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasFilters =
-        searchController.text.isNotEmpty || typeFilter != 'All';
+    final hasFilters = searchController.text.isNotEmpty || typeFilter != 'All';
 
     return Padding(
       padding: const EdgeInsets.all(24),
@@ -729,10 +806,12 @@ class _DesktopLayout extends StatelessWidget {
           Expanded(
             child: Card(
               elevation: 0,
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFFE2E8F0)),
+                side: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
               ),
               child: rows.isEmpty
                   ? _EmptyState(hasFilters: hasFilters)
@@ -774,21 +853,36 @@ class _DesktopFilterBar extends StatelessWidget {
             controller: searchController,
             decoration: InputDecoration(
               hintText: 'Search by part name…',
-              hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
-              prefixIcon:
-                  const Icon(Icons.search, color: Color(0xFF94A3B8), size: 20),
+              hintStyle: TextStyle(
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurfaceVariant.withAlpha(150),
+              ),
+              prefixIcon: Icon(
+                Icons.search,
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurfaceVariant.withAlpha(150),
+                size: 20,
+              ),
               filled: true,
-              fillColor: Colors.white,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              fillColor: Theme.of(context).colorScheme.surface,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.outline,
+                ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide:
-                    const BorderSide(color: Color(0xFF4F46E5), width: 1.5),
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.primary,
+                  width: 1.5,
+                ),
               ),
             ),
           ),
@@ -796,22 +890,28 @@ class _DesktopFilterBar extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFFCBD5E1)),
+            border: Border.all(color: Theme.of(context).colorScheme.outline),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: typeFilter,
-              icon: const Icon(Icons.expand_more,
-                  size: 18, color: Color(0xFF64748B)),
+              icon: Icon(
+                Icons.expand_more,
+                size: 18,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               items: const [
                 DropdownMenuItem(value: 'All', child: Text('All Types')),
                 DropdownMenuItem(value: 'IN', child: Text('Stock In')),
                 DropdownMenuItem(value: 'OUT', child: Text('Stock Out')),
               ],
               onChanged: onTypeChanged,
-              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontSize: 14,
+              ),
             ),
           ),
         ),
@@ -841,24 +941,24 @@ class _StatsRow extends StatelessWidget {
           label: 'Total Transactions',
           value: movements.length.toString(),
           icon: Icons.swap_horiz_rounded,
-          iconBg: const Color(0xFFEEF2FF),
-          iconColor: const Color(0xFF4F46E5),
+          iconBg: Theme.of(context).colorScheme.primaryContainer,
+          iconColor: Theme.of(context).colorScheme.primary,
         ),
         const SizedBox(width: 12),
         _StatCard(
           label: 'Total Stock In',
           value: '+$totalIn',
           icon: Icons.trending_up_rounded,
-          iconBg: const Color(0xFFDCFCE7),
-          iconColor: const Color(0xFF15803D),
+          iconBg: Theme.of(context).colorScheme.secondaryContainer,
+          iconColor: Theme.of(context).colorScheme.secondary,
         ),
         const SizedBox(width: 12),
         _StatCard(
           label: 'Total Stock Out',
           value: '-$totalOut',
           icon: Icons.trending_down_rounded,
-          iconBg: const Color(0xFFFEE2E2),
-          iconColor: const Color(0xFFB91C1C),
+          iconBg: Theme.of(context).colorScheme.errorContainer,
+          iconColor: Theme.of(context).colorScheme.error,
         ),
       ],
     );
@@ -886,9 +986,11 @@ class _StatCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
         ),
         child: Row(
           children: [
@@ -896,22 +998,31 @@ class _StatCard extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                  color: iconBg, borderRadius: BorderRadius.circular(8)),
+                color: iconBg,
+                borderRadius: BorderRadius.circular(8),
+              ),
               child: Icon(icon, color: iconColor, size: 20),
             ),
             const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: const TextStyle(
-                        color: Color(0xFF64748B), fontSize: 12)),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(value,
-                    style: const TextStyle(
-                        color: Color(0xFF0F172A),
-                        fontWeight: FontWeight.w700,
-                        fontSize: 18)),
+                Text(
+                  value,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                  ),
+                ),
               ],
             ),
           ],
@@ -949,10 +1060,13 @@ class _MovementsTable extends StatelessWidget {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
-          headingRowColor:
-              WidgetStateProperty.all(const Color(0xFFF8FAFC)),
-          headingTextStyle: const TextStyle(
-              fontWeight: FontWeight.w600, color: Color(0xFF0F172A)),
+          headingRowColor: WidgetStateProperty.all(
+            Theme.of(context).colorScheme.surfaceContainerLowest,
+          ),
+          headingTextStyle: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
           dataRowMinHeight: 52,
           dataRowMaxHeight: 52,
           dividerThickness: 1,
@@ -971,56 +1085,80 @@ class _MovementsTable extends StatelessWidget {
                 '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}  '
                 '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 
-            return DataRow(cells: [
-              DataCell(Text(dateStr,
-                  style: const TextStyle(
-                      color: Color(0xFF64748B), fontSize: 13))),
-              DataCell(Text(
-                m.partName ?? 'Part #${m.partId}',
-                style: const TextStyle(
-                    fontWeight: FontWeight.w500, color: Color(0xFF0F172A)),
-              )),
-              DataCell(
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: isIn
-                        ? const Color(0xFFDCFCE7)
-                        : const Color(0xFFFEE2E2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    isIn ? 'Stock In' : 'Stock Out',
+            return DataRow(
+              cells: [
+                DataCell(
+                  Text(
+                    dateStr,
                     style: TextStyle(
-                      color: isIn
-                          ? const Color(0xFF15803D)
-                          : const Color(0xFFB91C1C),
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 13,
                     ),
                   ),
                 ),
-              ),
-              DataCell(Text(
-                isIn ? '+${m.quantity}' : '-${m.quantity}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: isIn
-                      ? const Color(0xFF15803D)
-                      : const Color(0xFFB91C1C),
+                DataCell(
+                  Text(
+                    m.partName ?? 'Part #${m.partId}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
                 ),
-              )),
-              DataCell(Text(
-                m.remainingStock?.toString() ?? '—',
-                style: const TextStyle(color: Color(0xFF0F172A)),
-              )),
-              DataCell(Text(
-                m.reason ?? 'Manual Adjustment',
-                style: const TextStyle(color: Color(0xFF64748B)),
-                overflow: TextOverflow.ellipsis,
-              )),
-            ]);
+                DataCell(
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isIn
+                          ? Theme.of(context).colorScheme.secondaryContainer
+                          : Theme.of(context).colorScheme.errorContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      isIn ? 'Stock In' : 'Stock Out',
+                      style: TextStyle(
+                        color: isIn
+                            ? Theme.of(context).colorScheme.secondary
+                            : Theme.of(context).colorScheme.error,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ),
+                DataCell(
+                  Text(
+                    isIn ? '+${m.quantity}' : '-${m.quantity}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: isIn
+                          ? Theme.of(context).colorScheme.secondary
+                          : Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+                DataCell(
+                  Text(
+                    m.remainingStock?.toString() ?? '—',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+                DataCell(
+                  Text(
+                    m.reason ?? 'Manual Adjustment',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            );
           }).toList(),
         ),
       ),
@@ -1043,22 +1181,25 @@ class _EmptyState extends StatelessWidget {
           Icon(
             hasFilters ? Icons.search_off : Icons.swap_horiz_rounded,
             size: 64,
-            color: const Color(0xFF4F46E5).withAlpha(80),
+            color: Theme.of(context).colorScheme.primary.withAlpha(80),
           ),
           const SizedBox(height: 16),
           Text(
             hasFilters ? 'No matching transactions' : 'No stock movements yet',
-            style: const TextStyle(
-                color: Color(0xFF0F172A),
-                fontWeight: FontWeight.w600,
-                fontSize: 16),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             hasFilters
                 ? 'Try adjusting your search or filter.'
                 : 'Use + / − on Parts to record transactions.',
-            style: const TextStyle(color: Color(0xFF64748B)),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

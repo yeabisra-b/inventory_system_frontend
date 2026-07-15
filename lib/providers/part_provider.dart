@@ -3,6 +3,7 @@ import '../models/part.dart';
 import '../services/part_service.dart';
 
 enum ActiveFilter { active, inactive, all }
+enum PartSortOption { name, priceAsc, priceDesc, quantityAsc, quantityDesc, recentlyAdded }
 
 class PartProvider with ChangeNotifier {
   final PartService _service = PartService();
@@ -12,10 +13,11 @@ class PartProvider with ChangeNotifier {
   String? _error;
   String? _selectedCategory;
   ActiveFilter _activeFilter = ActiveFilter.active;
+  PartSortOption _sortOption = PartSortOption.recentlyAdded;
 
   List<Part> get parts {
-    var filtered = _parts;
-    
+    var filtered = List<Part>.from(_parts);
+
     if (_activeFilter == ActiveFilter.active) {
       filtered = filtered.where((p) => p.isActive).toList();
     } else if (_activeFilter == ActiveFilter.inactive) {
@@ -23,16 +25,47 @@ class PartProvider with ChangeNotifier {
     }
 
     if (_selectedCategory != null) {
-      filtered = filtered.where((p) => p.category == _selectedCategory).toList();
+      filtered = filtered
+          .where((p) => p.category == _selectedCategory)
+          .toList();
     }
-    
+
+    // Apply sorting
+    switch (_sortOption) {
+      case PartSortOption.name:
+        filtered.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        break;
+      case PartSortOption.priceAsc:
+        filtered.sort((a, b) => a.unitPrice.compareTo(b.unitPrice));
+        break;
+      case PartSortOption.priceDesc:
+        filtered.sort((a, b) => b.unitPrice.compareTo(a.unitPrice));
+        break;
+      case PartSortOption.quantityAsc:
+        filtered.sort((a, b) => a.quantity.compareTo(b.quantity));
+        break;
+      case PartSortOption.quantityDesc:
+        filtered.sort((a, b) => b.quantity.compareTo(a.quantity));
+        break;
+      case PartSortOption.recentlyAdded:
+        // Assuming recently added means the largest ID or parsing createdAt if available
+        filtered.sort((a, b) => b.id.compareTo(a.id));
+        break;
+    }
+
     return filtered;
   }
-  
+
   bool get isLoading => _isLoading;
   String? get error => _error;
   String? get selectedCategory => _selectedCategory;
   ActiveFilter get activeFilter => _activeFilter;
+  PartSortOption get sortOption => _sortOption;
+
+  void setSortOption(PartSortOption option) {
+    _sortOption = option;
+    notifyListeners();
+  }
 
   void setCategoryFilter(String? category) {
     _selectedCategory = category;

@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+
+class AboutScreen extends StatelessWidget {
+  const AboutScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('About Developer'),
+        backgroundColor: colorScheme.surface,
+        scrolledUnderElevation: 0,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(24.0),
+        children: [
+          _buildHeader(theme, colorScheme),
+          const SizedBox(height: 32),
+          
+          Text(
+            'Motivated and detail-oriented Software Engineer. Enthusiastic about tackling complex challenges and building reliable, efficient solutions.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              height: 1.5,
+            ),
+          ),
+          
+          const SizedBox(height: 32),
+          _buildSectionTitle('Connect', theme),
+          const SizedBox(height: 16),
+          _buildLinkItem(
+            theme: theme,
+            colorScheme: colorScheme,
+            icon: Icons.code,
+            title: 'GitHub',
+            subtitle: 'github.com/Yeabisrabizuwork',
+          ),
+          const SizedBox(height: 12),
+          _buildLinkItem(
+            theme: theme,
+            colorScheme: colorScheme,
+            icon: Icons.link,
+            title: 'LinkedIn',
+            subtitle: 'linkedin.com/in/yeabisra-b',
+          ),
+          
+          const SizedBox(height: 32),
+          _buildSectionTitle('Core Technologies', theme),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8.0,
+            runSpacing: 8.0,
+            children: [
+              'Flutter', 'Dart', 'React', 'Next.js', 'TypeScript',
+              'Node.js', 'Python', 'Rust', 'C++', 'Java', 'SQL'
+            ].map((skill) => Chip(
+                  label: Text(skill),
+                  backgroundColor: colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                  labelStyle: TextStyle(
+                    color: colorScheme.onSecondaryContainer,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  side: BorderSide.none,
+                )).toList(),
+          ),
+          
+          const SizedBox(height: 32),
+          _buildSectionTitle('Other Projects', theme),
+          const SizedBox(height: 16),
+          _buildProjectItem(
+            theme: theme,
+            colorScheme: colorScheme,
+            title: 'tclip',
+            description: 'A lightweight CLI tool in Rust to manage clipboard operations via terminal pipes.',
+          ),
+          const SizedBox(height: 12),
+          _buildProjectItem(
+            theme: theme,
+            colorScheme: colorScheme,
+            title: 'Vital Events & Rental Systems',
+            description: 'Full-stack web applications for managing vital records and streamlining rental properties management.',
+          ),
+          const SizedBox(height: 32),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(ThemeData theme, ColorScheme colorScheme) {
+    return Column(
+      children: [
+        CircleAvatar(
+          radius: 50,
+          backgroundColor: colorScheme.primaryContainer,
+          child: Text(
+            'YB',
+            style: theme.textTheme.displayMedium?.copyWith(
+              color: colorScheme.onPrimaryContainer,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Yeabisra Bizuwork',
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Software Engineer',
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: colorScheme.primary,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.email_outlined, size: 16, color: colorScheme.onSurfaceVariant),
+            const SizedBox(width: 6),
+            Text(
+              'byeabisra@gmail.com',
+              style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSectionTitle(String title, ThemeData theme) {
+    return Text(
+      title,
+      style: theme.textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.bold,
+        color: theme.colorScheme.onSurface,
+      ),
+    );
+  }
+
+  Widget _buildLinkItem({
+    required ThemeData theme,
+    required ColorScheme colorScheme,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
+      child: ListTile(
+        leading: Icon(icon, color: colorScheme.primary),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.open_in_new, size: 16),
+        onTap: () {
+          // In a real app, use url_launcher here
+        },
+      ),
+    );
+  }
+
+  Widget _buildProjectItem({
+    required ThemeData theme,
+    required ColorScheme colorScheme,
+    required String title,
+    required String description,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            description,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

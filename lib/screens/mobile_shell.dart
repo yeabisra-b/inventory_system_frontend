@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../widgets/app_bottom_navigation.dart';
+import '../../widgets/app_floating_menu.dart';
 
 class MobileShell extends StatelessWidget {
   final int selectedIndex;
@@ -17,9 +17,20 @@ class MobileShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: child,
-      bottomNavigationBar: AppBottomNavigation(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: onDestinationSelected,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          showModalBottomSheet(
+            context: context,
+            builder: (context) => AppFloatingMenu(
+              selectedIndex: selectedIndex,
+              onDestinationSelected: (index) {
+                Navigator.pop(context); // Close the menu
+                onDestinationSelected(index);
+              },
+            ),
+          );
+        },
+        child: const Icon(Icons.menu),
       ),
     );
   }

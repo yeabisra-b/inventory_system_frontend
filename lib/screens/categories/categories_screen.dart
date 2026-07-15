@@ -14,50 +14,20 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   final Set<int> _selectedIds = {};
   bool _isDeletingBulk = false;
 
-  InputDecoration _buildInputDecoration(String label) {
-    return InputDecoration(
-      labelText: label,
-      labelStyle: const TextStyle(color: Color(0xFF64748B)),
-      floatingLabelStyle: const TextStyle(color: Color(0xFF64748B)),
-      filled: true,
-      fillColor: const Color(0xFFF8FAFC),
-      enabledBorder: OutlineInputBorder(
-        borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderSide: const BorderSide(color: Color(0xFF4F46E5), width: 1.5),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderSide: const BorderSide(color: Colors.red),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderSide: const BorderSide(color: Colors.red, width: 1.5),
-        borderRadius: BorderRadius.circular(6),
-      ),
-    );
-  }
-
   void _showCategoryDialog({Category? category}) {
     final nameController = TextEditingController(text: category?.name ?? '');
-    final descriptionController = TextEditingController(text: category?.description ?? '');
+    final descriptionController = TextEditingController(
+      text: category?.description ?? '',
+    );
     final formKey = GlobalKey<FormState>();
 
     showDialog(
       context: context,
-      barrierColor: const Color.fromRGBO(15, 23, 42, 0.5),
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFFFF),
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
         title: Text(
           category == null ? 'Add Category' : 'Edit Category',
-          style: const TextStyle(
-            color: Color(0xFF0F172A),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -71,13 +41,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 children: [
                   TextFormField(
                     controller: nameController,
-                    decoration: _buildInputDecoration('Name *'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                    decoration: const InputDecoration(labelText: 'Name *'),
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: descriptionController,
-                    decoration: _buildInputDecoration('Description'),
+                    decoration: const InputDecoration(labelText: 'Description'),
                     minLines: 3,
                     maxLines: 5,
                   ),
@@ -86,19 +57,25 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             ),
           ),
         ),
-        actionsPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        actionsPadding: const EdgeInsets.symmetric(
+          horizontal: 24,
+          vertical: 16,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
             style: ButtonStyle(
               foregroundColor: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.hovered)) {
-                  return const Color(0xFF4F46E5);
+                  return Theme.of(context).colorScheme.primary;
                 }
-                return const Color(0xFF64748B);
+                return Theme.of(context).colorScheme.onSurfaceVariant;
               }),
             ),
-            child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.w500)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(fontWeight: FontWeight.w500),
+            ),
           ),
           const SizedBox(width: 8),
           FilledButton(
@@ -114,13 +91,24 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       : descriptionController.text.trim(),
                 );
                 if (category == null) {
-                  await context.read<CategoryProvider>().addCategory(newCategory);
+                  await context.read<CategoryProvider>().addCategory(
+                    newCategory,
+                  );
                 } else {
-                  await context.read<CategoryProvider>().updateCategory(category.id, newCategory);
+                  await context.read<CategoryProvider>().updateCategory(
+                    category.id,
+                    newCategory,
+                  );
                 }
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(category == null ? 'Category added' : 'Category updated')),
+                    SnackBar(
+                      content: Text(
+                        category == null
+                            ? 'Category added'
+                            : 'Category updated',
+                      ),
+                    ),
                   );
                 }
               } catch (e) {
@@ -135,8 +123,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               }
             },
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF4F46E5),
-              foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(6),
@@ -155,23 +141,24 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   void _confirmDeleteSelected(CategoryProvider provider) {
     showDialog(
       context: context,
-      barrierColor: const Color.fromRGBO(15, 23, 42, 0.5),
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFFFF),
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        title: const Text(
+        title: Text(
           'Delete Selected Categories',
           style: TextStyle(
-            color: Color(0xFF0F172A),
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w600,
           ),
         ),
-        content: Text('Are you sure you want to delete ${_selectedIds.length} categories?',
-            style: const TextStyle(color: Color(0xFF64748B))),
-        actionsPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        content: Text(
+          'Are you sure you want to delete ${_selectedIds.length} categories?',
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        actionsPadding: const EdgeInsets.symmetric(
+          horizontal: 24,
+          vertical: 16,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -183,13 +170,16 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 return const Color(0xFF64748B);
               }),
             ),
-            child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.w500)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(fontWeight: FontWeight.w500),
+            ),
           ),
           const SizedBox(width: 8),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
-              foregroundColor: Colors.white,
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(6),
@@ -208,7 +198,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     _selectedIds.clear();
                   });
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('${idsToDelete.length} categories deleted')),
+                    SnackBar(
+                      content: Text('${idsToDelete.length} categories deleted'),
+                    ),
                   );
                 }
               } catch (e) {
@@ -216,7 +208,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(e.toString().replaceAll('Exception: ', '')),
-                      backgroundColor: Colors.red,
+                      backgroundColor: Theme.of(context).colorScheme.error,
                     ),
                   );
                 }
@@ -226,7 +218,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 }
               }
             },
-            child: const Text('Delete All', style: TextStyle(fontWeight: FontWeight.w500)),
+            child: const Text(
+              'Delete All',
+              style: TextStyle(fontWeight: FontWeight.w500),
+            ),
           ),
         ],
       ),
@@ -236,10 +231,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Categories'),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text('Categories'), elevation: 0),
       body: Consumer<CategoryProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
@@ -250,12 +242,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24.0),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
                     child: Text(
                       'We couldn\'t connect to the server. Please check your connection and try again.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.red),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -272,17 +266,20 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.category_outlined, size: 80, color: Theme.of(context).colorScheme.primary.withAlpha(100)),
+                  Icon(
+                    Icons.category_outlined,
+                    size: 80,
+                    color: Theme.of(context).colorScheme.primary.withAlpha(100),
+                  ),
                   const SizedBox(height: 24),
-                  Text('No categories yet', style: Theme.of(context).textTheme.headlineSmall),
+                  Text(
+                    'No categories yet',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
                   const SizedBox(height: 8),
                   const Text('Add your first category to get started'),
                   const SizedBox(height: 24),
                   FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF4F46E5),
-                      foregroundColor: Colors.white,
-                    ),
                     onPressed: () => _showCategoryDialog(),
                     icon: const Icon(Icons.add),
                     label: const Text('Add Category'),
@@ -306,10 +303,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     GestureDetector(
                       onTap: () {
                         setState(() {
-                          if (_selectedIds.length == provider.categories.length && provider.categories.isNotEmpty) {
+                          if (_selectedIds.length ==
+                                  provider.categories.length &&
+                              provider.categories.isNotEmpty) {
                             _selectedIds.clear();
                           } else {
-                            _selectedIds.addAll(provider.categories.map((c) => c.id));
+                            _selectedIds.addAll(
+                              provider.categories.map((c) => c.id),
+                            );
                           }
                         });
                       },
@@ -321,16 +322,45 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                             height: 24,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: _selectedIds.length == provider.categories.length && provider.categories.isNotEmpty ? const Color(0xFF4F46E5) : Colors.transparent,
+                              color:
+                                  _selectedIds.length ==
+                                          provider.categories.length &&
+                                      provider.categories.isNotEmpty
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Colors.transparent,
                               border: Border.all(
-                                color: _selectedIds.length == provider.categories.length && provider.categories.isNotEmpty ? const Color(0xFF4F46E5) : const Color(0xFFCBD5E1),
+                                color:
+                                    _selectedIds.length ==
+                                            provider.categories.length &&
+                                        provider.categories.isNotEmpty
+                                    ? Theme.of(context).colorScheme.primary
+                                    : Theme.of(context).colorScheme.outline,
                                 width: 2,
                               ),
                             ),
-                            child: _selectedIds.length == provider.categories.length && provider.categories.isNotEmpty ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
+                            child:
+                                _selectedIds.length ==
+                                        provider.categories.length &&
+                                    provider.categories.isNotEmpty
+                                ? Icon(
+                                    Icons.check,
+                                    size: 16,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimary,
+                                  )
+                                : null,
                           ),
                           const SizedBox(width: 12),
-                          const Text('Select All', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                          Text(
+                            'Select All',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -341,13 +371,31 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         if (_selectedIds.isNotEmpty) ...[
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFFDC2626),
-                              side: const BorderSide(color: Color(0xFFDC2626)),
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              foregroundColor: Theme.of(
+                                context,
+                              ).colorScheme.error,
+                              side: BorderSide(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
                             ),
-                            onPressed: _isDeletingBulk ? null : () => _confirmDeleteSelected(provider),
+                            onPressed: _isDeletingBulk
+                                ? null
+                                : () => _confirmDeleteSelected(provider),
                             icon: _isDeletingBulk
-                                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFDC2626)))
+                                ? SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.error,
+                                    ),
+                                  )
                                 : const Icon(Icons.delete, size: 18),
                             label: Text('Delete (${_selectedIds.length})'),
                           ),
@@ -355,9 +403,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         ],
                         FilledButton.icon(
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFF4F46E5),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                           ),
                           onPressed: () => _showCategoryDialog(),
                           icon: const Icon(Icons.add, size: 18),
@@ -387,7 +436,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                           ],
                         ),
                         child: Material(
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(8),
                           clipBehavior: Clip.antiAlias,
                           child: ListTile(
@@ -415,32 +464,71 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                 height: 24,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: _selectedIds.contains(category.id) ? const Color(0xFF4F46E5) : Colors.transparent,
+                                  color: _selectedIds.contains(category.id)
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Colors.transparent,
                                   border: Border.all(
-                                    color: _selectedIds.contains(category.id) ? const Color(0xFF4F46E5) : const Color(0xFFCBD5E1),
+                                    color: _selectedIds.contains(category.id)
+                                        ? Theme.of(context).colorScheme.primary
+                                        : Theme.of(context).colorScheme.outline,
                                     width: 2,
                                   ),
                                 ),
-                                child: _selectedIds.contains(category.id) ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
+                                child: _selectedIds.contains(category.id)
+                                    ? Icon(
+                                        Icons.check,
+                                        size: 16,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onPrimary,
+                                      )
+                                    : null,
                               ),
                             ),
-                            title: Text(category.name, style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
-                          subtitle: Text(category.description ?? 'No description', style: const TextStyle(color: Color(0xFF64748B))),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.edit, size: 18),
-                            onPressed: () => _showCategoryDialog(category: category),
-                            tooltip: 'Edit',
-                            style: ButtonStyle(
-                              backgroundColor: WidgetStateProperty.all(Colors.grey.withAlpha(20)),
-                              shape: WidgetStateProperty.all(RoundedRectangleBorder(borderRadius: BorderRadius.circular(4))),
-                              foregroundColor: WidgetStateProperty.all(const Color(0xFF4F46E5)),
+                            title: Text(
+                              category.name,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
                             ),
-                            constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-                            padding: EdgeInsets.zero,
+                            subtitle: Text(
+                              category.description ?? 'No description',
+                              style: TextStyle(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.edit, size: 18),
+                              onPressed: () =>
+                                  _showCategoryDialog(category: category),
+                              tooltip: 'Edit',
+                              style: ButtonStyle(
+                                backgroundColor: WidgetStateProperty.all(
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface.withAlpha(20),
+                                ),
+                                shape: WidgetStateProperty.all(
+                                  RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                ),
+                                foregroundColor: WidgetStateProperty.all(
+                                  Theme.of(context).colorScheme.primary,
+                                ),
+                              ),
+                              constraints: const BoxConstraints.tightFor(
+                                width: 32,
+                                height: 32,
+                              ),
+                              padding: EdgeInsets.zero,
+                            ),
                           ),
                         ),
-                      ),
-                    );
+                      );
                     },
                   ),
                 ),

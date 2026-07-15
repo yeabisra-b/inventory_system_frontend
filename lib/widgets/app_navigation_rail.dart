@@ -12,23 +12,26 @@ class AppNavigationRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const sidebarBg = Color(0xFF1E293B);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final sidebarBg = isDark
+        ? theme.colorScheme.surfaceContainer
+        : const Color(0xFF1E293B);
     const activeText = Colors.white;
     const inactiveText = Color(0xFF64748B);
-    const primaryAccent = Color(0xFF4F46E5);
+    final primaryAccent = theme.colorScheme.primary;
 
     return Container(
       width: 100,
-      decoration: const BoxDecoration(
-        color: sidebarBg,
-      ),
+      decoration: BoxDecoration(color: sidebarBg),
       child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24.0),
             child: Column(
               children: [
-                const Icon(
+                Icon(
                   Icons.inventory_rounded,
                   size: 32,
                   color: primaryAccent,
@@ -37,9 +40,9 @@ class AppNavigationRail extends StatelessWidget {
                 Text(
                   'Inventory',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: primaryAccent,
-                      ),
+                    fontWeight: FontWeight.bold,
+                    color: primaryAccent,
+                  ),
                 ),
               ],
             ),
@@ -147,10 +150,7 @@ class _NavItem extends StatelessWidget {
                 left: 0,
                 top: 0,
                 bottom: 0,
-                child: Container(
-                  width: 3,
-                  color: accentColor,
-                ),
+                child: Container(width: 3, color: accentColor),
               ),
             Center(
               child: Column(

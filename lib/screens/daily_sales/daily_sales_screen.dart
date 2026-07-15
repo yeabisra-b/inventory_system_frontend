@@ -10,22 +10,23 @@ class DailySalesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Sales Details'),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text('Sales Details'), elevation: 0),
       body: Consumer<StockMovementProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading && provider.movements.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
-          
+
           if (provider.error != null && provider.movements.isEmpty) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.error_outline, color: Colors.red, size: 48),
+                  Icon(
+                    Icons.error_outline,
+                    color: Theme.of(context).colorScheme.error,
+                    size: 48,
+                  ),
                   const SizedBox(height: 16),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 24.0),
@@ -84,19 +85,19 @@ class DailySalesScreen extends StatelessWidget {
     final formatCurrency = NumberFormat.currency(symbol: '\$');
 
     final isDesktop = MediaQuery.of(context).size.width > 600;
-    
+
     final card1 = _SummaryCard(
       title: 'Total Items Sold',
       value: totalQuantity.toString(),
       icon: Icons.inventory_2_outlined,
       color: Colors.blue,
     );
-    
+
     final card2 = _SummaryCard(
       title: 'Total Revenue',
       value: formatCurrency.format(totalRevenue),
       icon: Icons.attach_money,
-      color: Colors.green,
+      color: Theme.of(context).colorScheme.secondary,
     );
 
     if (isDesktop) {
@@ -110,22 +111,22 @@ class DailySalesScreen extends StatelessWidget {
     } else {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          card1,
-          const SizedBox(height: 16),
-          card2,
-        ],
+        children: [card1, const SizedBox(height: 16), card2],
       );
     }
   }
 
-  Widget _buildExpandableSalesList(BuildContext context, List<StockMovement> sales) {
+  Widget _buildExpandableSalesList(
+    BuildContext context,
+    List<StockMovement> sales,
+  ) {
     final theme = Theme.of(context);
     final formatCurrency = NumberFormat.currency(symbol: '\$');
     final groupedSales = _groupSalesByDate(sales);
-    
+
     // Sort keys descending (newest dates first)
-    final sortedDates = groupedSales.keys.toList()..sort((a, b) => b.compareTo(a));
+    final sortedDates = groupedSales.keys.toList()
+      ..sort((a, b) => b.compareTo(a));
 
     return Card(
       elevation: 2,
@@ -137,7 +138,9 @@ class DailySalesScreen extends StatelessWidget {
           children: [
             Text(
               'Sales History by Date',
-              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 16),
             ListView.separated(
@@ -148,7 +151,7 @@ class DailySalesScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 final dateStr = sortedDates[index];
                 final dailySales = groupedSales[dateStr]!;
-                
+
                 int dailyQty = 0;
                 double dailyRevenue = 0.0;
                 for (var s in dailySales) {
@@ -158,7 +161,9 @@ class DailySalesScreen extends StatelessWidget {
 
                 // Format the title date nicely
                 final parsedDate = DateTime.parse(dateStr);
-                final niceDate = DateFormat('EEEE, MMM d, yyyy').format(parsedDate);
+                final niceDate = DateFormat(
+                  'EEEE, MMM d, yyyy',
+                ).format(parsedDate);
 
                 return ExpansionTile(
                   tilePadding: EdgeInsets.zero,
@@ -174,7 +179,9 @@ class DailySalesScreen extends StatelessWidget {
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: DataTable(
-                        headingTextStyle: const TextStyle(fontWeight: FontWeight.bold),
+                        headingTextStyle: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
                         columns: const [
                           DataColumn(label: Text('Time')),
                           DataColumn(label: Text('Part Name')),
@@ -183,17 +190,32 @@ class DailySalesScreen extends StatelessWidget {
                           DataColumn(label: Text('Total'), numeric: true),
                         ],
                         rows: dailySales.map((sale) {
-                          final totalSale = sale.quantity * (sale.unitPrice ?? 0.0);
+                          final totalSale =
+                              sale.quantity * (sale.unitPrice ?? 0.0);
                           return DataRow(
                             cells: [
-                              DataCell(Text(DateFormat('HH:mm').format(sale.movementDate.toLocal()))),
+                              DataCell(
+                                Text(
+                                  DateFormat(
+                                    'HH:mm',
+                                  ).format(sale.movementDate.toLocal()),
+                                ),
+                              ),
                               DataCell(Text(sale.partName ?? 'Unknown')),
                               DataCell(Text(sale.quantity.toString())),
-                              DataCell(Text(sale.unitPrice != null ? formatCurrency.format(sale.unitPrice) : '-')),
+                              DataCell(
+                                Text(
+                                  sale.unitPrice != null
+                                      ? formatCurrency.format(sale.unitPrice)
+                                      : '-',
+                                ),
+                              ),
                               DataCell(
                                 Text(
                                   formatCurrency.format(totalSale),
-                                  style: const TextStyle(fontWeight: FontWeight.w500),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
                             ],
@@ -211,10 +233,14 @@ class DailySalesScreen extends StatelessWidget {
     );
   }
 
-  Map<String, List<StockMovement>> _groupSalesByDate(List<StockMovement> sales) {
+  Map<String, List<StockMovement>> _groupSalesByDate(
+    List<StockMovement> sales,
+  ) {
     final Map<String, List<StockMovement>> grouped = {};
     for (var sale in sales) {
-      final dateKey = DateFormat('yyyy-MM-dd').format(sale.movementDate.toLocal());
+      final dateKey = DateFormat(
+        'yyyy-MM-dd',
+      ).format(sale.movementDate.toLocal());
       grouped.putIfAbsent(dateKey, () => []).add(sale);
     }
     return grouped;

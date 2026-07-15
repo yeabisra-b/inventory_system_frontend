@@ -6,7 +6,7 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -19,16 +19,16 @@ class EmptyState extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'No parts found',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: colorScheme.outline,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(color: colorScheme.outline),
           ),
           const SizedBox(height: 8),
           Text(
             'Try adjusting your search or add a new part.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.outline,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
           ),
         ],
       ),

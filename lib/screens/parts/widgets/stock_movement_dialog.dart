@@ -23,6 +23,10 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
   final _quantityController = TextEditingController();
   final _reasonController = TextEditingController();
 
+  List<String> get _reasonSuggestions => widget.movementType == 'IN'
+      ? ['Restock', 'Customer Return']
+      : ['Sale', 'Damaged'];
+
   @override
   void dispose() {
     _quantityController.dispose();
@@ -53,18 +57,47 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Required';
                   final qty = int.tryParse(v.trim());
-                  if (qty == null || qty <= 0) return 'Must be a positive number';
+                  if (qty == null || qty <= 0) {
+                    return 'Must be a positive number';
+                  }
                   return null;
                 },
               ),
               const SizedBox(height: 16),
-              TextFormField(
-                controller: _reasonController,
-                decoration: const InputDecoration(
-                  labelText: 'Reason',
-                  border: OutlineInputBorder(),
-                ),
-                maxLines: 2,
+              Autocomplete<String>(
+                optionsBuilder: (TextEditingValue textEditingValue) {
+                  if (textEditingValue.text.isEmpty) {
+                    return _reasonSuggestions;
+                  }
+                  return _reasonSuggestions.where(
+                    (option) => option
+                        .toLowerCase()
+                        .contains(textEditingValue.text.toLowerCase()),
+                  );
+                },
+                onSelected: (String selection) {
+                  _reasonController.text = selection;
+                },
+                fieldViewBuilder:
+                    (context, textController, focusNode, onEditingComplete) {
+                  // Keep our controller in sync
+                  textController.addListener(() {
+                    _reasonController.text = textController.text;
+                  });
+                  return TextFormField(
+                    controller: textController,
+                    focusNode: focusNode,
+                    onEditingComplete: onEditingComplete,
+                    decoration: InputDecoration(
+                      labelText: 'Reason',
+                      hintText: isIn
+                          ? 'e.g. Restock, Customer Return'
+                          : 'e.g. Sale, Damaged',
+                      border: const OutlineInputBorder(),
+                    ),
+                    maxLines: 1,
+                  );
+                },
               ),
             ],
           ),
@@ -75,10 +108,7 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        FilledButton(
-          onPressed: _submit,
-          child: const Text('Record'),
-        ),
+        FilledButton(onPressed: _submit, child: const Text('Record')),
       ],
     );
   }
@@ -96,11 +126,19 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
 
     try {
       if (widget.movementType == 'IN') {
-        await stockProvider.stockIn(widget.part.id, qty,
-            reason: reason, partProvider: partProvider);
+        await stockProvider.stockIn(
+          widget.part.id,
+          qty,
+          reason: reason,
+          partProvider: partProvider,
+        );
       } else {
-        await stockProvider.stockOut(widget.part.id, qty,
-            reason: reason, partProvider: partProvider);
+        await stockProvider.stockOut(
+          widget.part.id,
+          qty,
+          reason: reason,
+          partProvider: partProvider,
+        );
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -116,10 +154,11 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.toString().replaceAll('Exception: ', '')),
-            backgroundColor: Colors.red,
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
     }
   }
 }
+

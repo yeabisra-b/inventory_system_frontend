@@ -5,7 +5,9 @@ import 'api_config.dart';
 
 class CategoryService {
   Future<List<Category>> getCategories() async {
-    final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/categories'));
+    final response = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}/categories'),
+    );
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
       return data.map((json) => Category.fromJson(json)).toList();
@@ -15,7 +17,9 @@ class CategoryService {
   }
 
   Future<Category> getCategory(int id) async {
-    final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/categories/$id'));
+    final response = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}/categories/$id'),
+    );
     if (response.statusCode == 200) {
       return Category.fromJson(jsonDecode(response.body));
     } else {
@@ -50,7 +54,9 @@ class CategoryService {
   }
 
   Future<void> deleteCategory(int id) async {
-    final response = await http.delete(Uri.parse('${ApiConfig.baseUrl}/categories/$id'));
+    final response = await http.delete(
+      Uri.parse('${ApiConfig.baseUrl}/categories/$id'),
+    );
     if (response.statusCode != 200 && response.statusCode != 204) {
       throw Exception('Failed to delete category');
     }

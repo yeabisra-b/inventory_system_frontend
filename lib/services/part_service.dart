@@ -15,7 +15,9 @@ class PartService {
   }
 
   Future<Part> getPart(int id) async {
-    final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/parts/$id'));
+    final response = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}/parts/$id'),
+    );
     if (response.statusCode == 200) {
       return Part.fromJson(jsonDecode(response.body));
     } else {
@@ -50,7 +52,9 @@ class PartService {
   }
 
   Future<void> deactivatePart(int id) async {
-    final response = await http.delete(Uri.parse('${ApiConfig.baseUrl}/parts/$id'));
+    final response = await http.delete(
+      Uri.parse('${ApiConfig.baseUrl}/parts/$id'),
+    );
     if (response.statusCode != 200 && response.statusCode != 204) {
       try {
         final data = jsonDecode(response.body);
@@ -83,10 +87,9 @@ class PartService {
   }
 
   Future<List<Part>> searchParts(String query, {String? category}) async {
-    final uri = Uri.parse('${ApiConfig.baseUrl}/parts/search').replace(queryParameters: {
-      'q': query,
-      'category': ?category,
-    });
+    final uri = Uri.parse(
+      '${ApiConfig.baseUrl}/parts/search',
+    ).replace(queryParameters: {'q': query, 'category': ?category});
     final response = await http.get(uri);
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);

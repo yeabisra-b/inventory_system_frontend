@@ -3,11 +3,7 @@ class Category {
   final String name;
   final String? description;
 
-  const Category({
-    required this.id,
-    required this.name,
-    this.description,
-  });
+  const Category({required this.id, required this.name, this.description});
 
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(
@@ -18,17 +14,10 @@ class Category {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'name': name,
-      if (description != null) 'description': description,
-    };
+    return {'name': name, if (description != null) 'description': description};
   }
 
-  Category copyWith({
-    int? id,
-    String? name,
-    String? description,
-  }) {
+  Category copyWith({int? id, String? name, String? description}) {
     return Category(
       id: id ?? this.id,
       name: name ?? this.name,
