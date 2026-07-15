@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -33,19 +35,23 @@ class AboutScreen extends StatelessWidget {
           _buildSectionTitle('Connect', theme),
           const SizedBox(height: 16),
           _buildLinkItem(
+            context: context,
             theme: theme,
             colorScheme: colorScheme,
             icon: Icons.code,
             title: 'GitHub',
-            subtitle: 'github.com/Yeabisrabizuwork',
+            subtitle: 'https://github.com/yeabisra-b',
+            url: 'https://github.com/yeabisra-b',
           ),
           const SizedBox(height: 12),
           _buildLinkItem(
+            context: context,
             theme: theme,
             colorScheme: colorScheme,
             icon: Icons.link,
             title: 'LinkedIn',
-            subtitle: 'linkedin.com/in/yeabisra-b',
+            subtitle: 'https://www.linkedin.com/in/yeabisra-bizuwork-6159202b2',
+            url: 'https://www.linkedin.com/in/yeabisra-bizuwork-6159202b2',
           ),
           
           const SizedBox(height: 32),
@@ -126,7 +132,7 @@ class AboutScreen extends StatelessWidget {
           children: [
             Icon(Icons.email_outlined, size: 16, color: colorScheme.onSurfaceVariant),
             const SizedBox(width: 6),
-            Text(
+            SelectableText(
               'byeabisra@gmail.com',
               style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
             ),
@@ -147,25 +153,45 @@ class AboutScreen extends StatelessWidget {
   }
 
   Widget _buildLinkItem({
+    required BuildContext context,
     required ThemeData theme,
     required ColorScheme colorScheme,
     required IconData icon,
     required String title,
     required String subtitle,
+    required String url,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+    return Material(
+      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+        side: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
       ),
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
         leading: Icon(icon, color: colorScheme.primary),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.open_in_new, size: 16),
-        onTap: () {
-          // In a real app, use url_launcher here
+        subtitle: SelectableText(subtitle),
+        trailing: IconButton(
+          icon: const Icon(Icons.copy, size: 16),
+          onPressed: () {
+            Clipboard.setData(ClipboardData(text: subtitle));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('$title link copied to clipboard')),
+            );
+          },
+        ),
+        onTap: () async {
+          final uri = Uri.parse(url);
+          if (await canLaunchUrl(uri)) {
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          } else {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Could not open $title link')),
+              );
+            }
+          }
         },
       ),
     );
