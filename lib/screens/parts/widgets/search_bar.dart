@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/part_provider.dart';
@@ -12,10 +13,12 @@ class PartSearchBar extends StatefulWidget {
 
 class _PartSearchBarState extends State<PartSearchBar> {
   final _controller = TextEditingController();
+  Timer? _debounce;
 
   @override
   void dispose() {
     _controller.dispose();
+    _debounce?.cancel();
     super.dispose();
   }
 
@@ -25,6 +28,13 @@ class _PartSearchBarState extends State<PartSearchBar> {
     } else {
       context.read<PartProvider>().searchParts(value.trim());
     }
+  }
+
+  void _onChanged(String value) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      _onSearch(value);
+    });
   }
 
   @override
@@ -45,12 +55,11 @@ class _PartSearchBarState extends State<PartSearchBar> {
           vertical: 10,
         ),
       ),
-      onSubmitted: _onSearch,
-      onChanged: (value) {
-        if (value.isEmpty) {
-          _onSearch(value);
-        }
+      onSubmitted: (value) {
+        _debounce?.cancel();
+        _onSearch(value);
       },
+      onChanged: _onChanged,
     );
   }
 }

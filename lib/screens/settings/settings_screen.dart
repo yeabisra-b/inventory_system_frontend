@@ -194,7 +194,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _SettingsSection(
             icon: Icons.palette_rounded,
             title: 'Appearance',
-            subtitle: 'Customize the application theme',
             children: [
               Consumer<ThemeController>(
                 builder: (context, themeController, child) {
@@ -235,7 +234,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _SettingsSection(
             icon: Icons.storage_rounded,
             title: 'Database Management',
-            subtitle: 'Export or restore your inventory data',
             children: [
               _ActionTile(
                 icon: Icons.upload_file_rounded,
@@ -262,7 +260,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _SettingsSection(
             icon: Icons.info_outline_rounded,
             title: 'About',
-            subtitle: 'Application information',
             children: [
               ListTile(
                 title: Text(
@@ -329,13 +326,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
 class _SettingsSection extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final List<Widget> children;
 
   const _SettingsSection({
     required this.icon,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.children,
   });
 
@@ -352,37 +349,48 @@ class _SettingsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          Container(
+            color: theme.colorScheme.surfaceContainerHighest.withAlpha(128),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
             child: Row(
               children: [
-                Icon(icon, color: theme.colorScheme.primary, size: 22),
-                const SizedBox(width: 12),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, color: theme.colorScheme.onPrimaryContainer, size: 24),
+                ),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        title.toUpperCase(),
+                        style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.onSurface,
+                          color: theme.colorScheme.primary,
+                          letterSpacing: 1.2,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.secondary,
+                      if (subtitle != null && subtitle!.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1),
+          const Divider(height: 1, thickness: 1),
           ...children,
         ],
       ),

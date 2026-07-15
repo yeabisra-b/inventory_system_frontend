@@ -32,7 +32,7 @@ class AboutScreen extends StatelessWidget {
           ),
           
           const SizedBox(height: 32),
-          _buildSectionTitle('Connect', theme),
+          _buildSectionTitle('Contact', theme),
           const SizedBox(height: 16),
           _buildLinkItem(
             context: context,
@@ -55,25 +55,7 @@ class AboutScreen extends StatelessWidget {
           ),
           
           const SizedBox(height: 32),
-          _buildSectionTitle('Core Technologies', theme),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8.0,
-            runSpacing: 8.0,
-            children: [
-              'Flutter', 'Dart', 'React', 'Next.js', 'TypeScript',
-              'Node.js', 'Python', 'Rust', 'C++', 'Java', 'SQL'
-            ].map((skill) => Chip(
-                  label: Text(skill),
-                  backgroundColor: colorScheme.secondaryContainer.withValues(alpha: 0.5),
-                  labelStyle: TextStyle(
-                    color: colorScheme.onSecondaryContainer,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  side: BorderSide.none,
-                )).toList(),
-          ),
-          
+         
           const SizedBox(height: 32),
           _buildSectionTitle('Other Projects', theme),
           const SizedBox(height: 16),
@@ -99,15 +81,43 @@ class AboutScreen extends StatelessWidget {
   Widget _buildHeader(ThemeData theme, ColorScheme colorScheme) {
     return Column(
       children: [
-        CircleAvatar(
-          radius: 50,
-          backgroundColor: colorScheme.primaryContainer,
-          child: Text(
-            'YB',
-            style: theme.textTheme.displayMedium?.copyWith(
-              color: colorScheme.onPrimaryContainer,
-              fontWeight: FontWeight.bold,
-            ),
+        ClipOval(
+          child: Image.network(
+            'https://imgur.com/G3j2sIU.jpg',
+            width: 100,
+            height: 100,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  'YB',
+                  style: theme.textTheme.displayMedium?.copyWith(
+                    color: colorScheme.onPrimaryContainer,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              );
+            },
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: const CircularProgressIndicator(),
+              );
+            },
           ),
         ),
         const SizedBox(height: 16),

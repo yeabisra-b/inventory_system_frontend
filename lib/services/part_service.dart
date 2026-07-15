@@ -52,8 +52,8 @@ class PartService {
   }
 
   Future<void> deactivatePart(int id) async {
-    final response = await http.delete(
-      Uri.parse('${ApiConfig.baseUrl}/parts/$id'),
+    final response = await http.patch(
+      Uri.parse('${ApiConfig.baseUrl}/parts/$id/deactivate'),
     );
     if (response.statusCode != 200 && response.statusCode != 204) {
       try {
@@ -69,7 +69,7 @@ class PartService {
   }
 
   Future<void> activatePart(int id) async {
-    final response = await http.put(
+    final response = await http.patch(
       Uri.parse('${ApiConfig.baseUrl}/parts/$id/activate'),
       headers: ApiConfig.headers,
     );

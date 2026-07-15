@@ -18,7 +18,7 @@ class StockMovementService {
 
   Future<List<StockMovement>> getStockMovementsByPartId(int partId) async {
     final response = await http.get(
-      Uri.parse('${ApiConfig.baseUrl}/stock_movements/$partId'),
+      Uri.parse('${ApiConfig.baseUrl}/stock_movements/part/$partId'),
     );
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
